@@ -5,7 +5,7 @@
 
 namespace fm
 {
-    template<typename T>
+    template <typename T>
         requires(std::is_constructible_v<T>)
     class OptionalField
     {
@@ -17,13 +17,13 @@ namespace fm
         {
         }
 
-        OptionalField(const T &value) : m_isDefined(true), m_value(value)
+        OptionalField(const T& value) : m_isDefined(true), m_value(value)
         {
         }
 
-        void Define(const T &value)
+        void Define(const T& value)
         {
-            m_value = value;
+            m_value     = value;
             m_isDefined = true;
         }
 
@@ -31,29 +31,31 @@ namespace fm
 
         [[nodiscard]] bool IsDefined() const { return m_isDefined; }
 
-        OptionalField &operator=(const T &value)
+        OptionalField& operator=(const T& value)
         {
             Define(value);
             return *this;
         }
 
-        OptionalField &operator=(T *value)
+        OptionalField& operator=(T* value)
         {
-            if (value == nullptr) {
+            if (value == nullptr)
+            {
                 Undefine();
             }
-            else {
+            else
+            {
                 Define(*value);
             }
             return *this;
         }
 
-        explicit operator T &() const
+        explicit operator T&() const
         {
             return m_value;
         }
 
-        explicit operator const T &() const
+        explicit operator const T&() const
         {
             return m_value;
         }
