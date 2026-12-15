@@ -8,6 +8,14 @@ namespace fm
         return error;
     }
 
+    EFileError BaseFile::Seek(uint64_t position, int origin) const {
+#ifdef _WIN32 // MinGW et MSVC
+        return static_cast<EFileError>(_fseeki64(mp_file, position, origin));
+#else
+        return static_cast<EFileError>(fseeko(mp_file, position, origin));
+#endif
+    }
+
     BaseFile::BaseFile(const char* filepath, EFileMode mode)
     {
         EFileError error = BaseFile::Open(filepath, mode);
@@ -40,23 +48,32 @@ namespace fm
         return EFileError::OK;
     }
 
+    uint64_t BaseFile::GetFileByteSize() const {
+        EFileError error = Seek(0, SEEK_END);
+#ifdef _WIN32 // MinGW et MSVC
+        return _ftelli64(mp_file);
+#else
+        return = ftello(mp_file);
+#endif
+    }
+
     bool FileStream::EndOfFile(uint64_t position)
     {
-        EFileError error = static_cast<EFileError>(fseek(mp_file, position, SEEK_SET));
+        EFileError error = Seek(position);
         if (error != EFileError::OK)
             return true;
-        return feof(mp_file);
+        return getc(mp_file) == EOF;
     }
 
     EFileError FileStream::Read(void* p_buffer, uint64_t byte_size, uint64_t start)
     {
-        EFileError error = static_cast<EFileError>(fseek(mp_file, start, SEEK_SET));
+        EFileError error = Seek(start);
         if (error != EFileError::OK)
         {
             return HANDLE_ERROR(error);
         }
 
-        if (fread(p_buffer, byte_size, 1, mp_file) != 1)
+        if (fread(p_buffer, 1, byte_size, mp_file) != byte_size)
         {
             return HANDLE_ERROR(EFileError::READ_ERROR);
         }
@@ -65,13 +82,13 @@ namespace fm
 
     EFileError FileStream::Write(const void* buffer, uint64_t byte_size, uint64_t start)
     {
-        EFileError error = static_cast<EFileError>(fseek(mp_file, start, SEEK_SET));
+        EFileError error = Seek(start);
         if (error != EFileError::OK)
         {
             return HANDLE_ERROR(error);
         }
 
-        if (fwrite(buffer, byte_size, 1, mp_file) != 1)
+        if (fwrite(buffer, 1, byte_size, mp_file) != byte_size)
         {
             return HANDLE_ERROR(EFileError::WRITE_ERROR);
         }
@@ -84,18 +101,30 @@ namespace fm
         return EFileError::OK;
     }
 
+    void FileBuffer::ResizeBuffer(uint64_t size) {
+        uint8_t* buffer = new uint8_t[size];
+        if (mp_buffer != nullptr)
+        {
+            memcpy(buffer, mp_buffer, std::min(size, m_bufferSize));
+            ClearBuffer();
+        }
+        mp_buffer = buffer;
+        m_bufferSize = size;
+    }
+
+    void FileBuffer::ClearBuffer() {
+        delete[] mp_buffer;
+        mp_buffer = nullptr;
+        m_bufferSize = 0;
+    }
+
     uint64_t FileBuffer::GetFileByteSize() const
     {
         if (m_bufferSize != 0)
         {
             return m_bufferSize;
         }
-        uint64_t size = 0;
-        while (fgetc(mp_file) != EOF)
-        {
-            ++size;
-        }
-        return size;
+        return BaseFile::GetFileByteSize();
     }
 
     EFileError FileBuffer::Open(const char* filepath, EFileMode mode)
@@ -109,22 +138,21 @@ namespace fm
         if (error != EFileError::OK)
             return error;
 
-        m_bufferSize = GetFileByteSize();
-        mp_buffer    = new uint8_t[m_bufferSize];
+        ResizeBuffer(GetFileByteSize());
 
         if (m_mode != EFileMode::CLEAR_AND_WRITE)
         {
-            error = static_cast<EFileError>(fseek(mp_file, 0, SEEK_SET));
-            if (error != EFileError::OK)
+            error = Seek(0);
+            if (error == EFileError::OK && fread(mp_buffer, 1, m_bufferSize, mp_file) != m_bufferSize)
             {
-                return HANDLE_ERROR(error);
-            }
-            if (fread(mp_buffer, m_bufferSize, 1, mp_file) != 1)
-            {
-                return HANDLE_ERROR(EFileError::READ_ERROR);
+                error = EFileError::READ_ERROR;
             }
         }
 
+        if (error != EFileError::OK) {
+            ClearBuffer();
+            return HANDLE_ERROR(error);
+        }
         return EFileError::OK;
     }
 
@@ -134,19 +162,25 @@ namespace fm
         {
             return HANDLE_ERROR(EFileError::FILE_NOT_OPENED);
         }
+        EFileError error = EFileError::OK;
         if (m_mode != EFileMode::READ)
         {
-            EFileError error = static_cast<EFileError>(fseek(mp_file, 0, SEEK_SET));
-            if (error != EFileError::OK)
+            error = Seek(0);
+            if (error == EFileError::OK && fwrite(mp_buffer, 1, m_bufferSize, mp_file) != m_bufferSize)
             {
-                return HANDLE_ERROR(error);
-            }
-            if (fwrite(mp_buffer, m_bufferSize, 1, mp_file) != 1)
-            {
-                return HANDLE_ERROR(EFileError::WRITE_ERROR);
+                error = EFileError::WRITE_ERROR;
             }
         }
-        return BaseFile::Close();
+
+        delete[] mp_buffer;
+        mp_buffer = nullptr;
+        m_bufferSize = 0;
+
+        error = BaseFile::Close();
+        if (error != EFileError::OK) {
+            return HANDLE_ERROR(error);
+        }
+        return EFileError::OK;
     }
 
     bool FileBuffer::EndOfFile(uint64_t position)

@@ -500,8 +500,6 @@ namespace fm
             ExtractPixels(seeker);
         }
 
-
-
         return false;
     }
 

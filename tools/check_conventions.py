@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """Contrôles de conventions FileManip que clang-tidy ne sait pas faire.
 
-Périmètre : main.cpp et tout src/ (le reste du dépôt est ignoré).
+Périmètre : main.cpp, include/ et src/ (le reste du dépôt est ignoré).
 
 Règles :
-  file-name        fichiers et dossiers de src/ en snake_case
+  file-name        fichiers et dossiers de include/ et src/ en snake_case
   pragma-once      chaque header commence par #pragma once
   include-style    #include <...> partout, jamais de guillemets ni de ".."
   todo-format      "TODO:" dans les commentaires
@@ -36,6 +36,7 @@ TYPE_SUFFIX = re.compile(r"^[A-Z][A-Za-z0-9]*_([A-Z0-9]+)$")
 WORD = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+")
 PTR_PUBLIC = re.compile(r"^p[A-Z][A-Za-z0-9]*$")
 PTR_PRIVATE = re.compile(r"^mp_[a-z][A-Za-z0-9]*$")
+SCAN_DIRS = ("include", "src")  # dossiers analysés à la racine du dépôt
 INCLUDE = re.compile(r'^\s*#\s*include\s*(["<])([^">]*)[">]')
 LEXEMES = re.compile(r"//[^\n]*|/\*.*?\*/|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)
 FORBIDDEN = {"bloc": "block", "blocs": "blocks", "endianess": "endianness"}
@@ -83,9 +84,10 @@ class Checker:
         main = self.root / "main.cpp"
         if main.exists():
             files.append(main)
-        src = self.root / "src"
-        if src.exists():
-            files += sorted(p for p in src.rglob("*") if p.is_file() and p.suffix in SOURCE_EXT)
+        for d in SCAN_DIRS:
+            base = self.root / d
+            if base.exists():
+                files += sorted(p for p in base.rglob("*") if p.is_file() and p.suffix in SOURCE_EXT)
         return files
 
     def lines(self, path: Path) -> list[str]:
@@ -109,10 +111,11 @@ class Checker:
 
     # ------------------------------------------------------------ règles textuelles
     def check_names(self) -> None:
-        src = self.root / "src"
         paths = [self.root / "main.cpp"] if (self.root / "main.cpp").exists() else []
-        if src.exists():
-            paths += sorted(p for p in src.rglob("*") if p.name != "__pycache__")
+        for d in SCAN_DIRS:
+            base = self.root / d
+            if base.exists():
+                paths += sorted(p for p in base.rglob("*") if p.name != "__pycache__")
         flagged: set[Path] = set()
         for p in paths:
             if any(parent in flagged for parent in p.parents):
@@ -121,7 +124,7 @@ class Checker:
             for i, part in enumerate(parts):
                 is_last = i == len(parts) - 1
                 stem = part.split(".")[0] if (is_last and p.is_file()) else part
-                if part == "src" and i == 0:
+                if part in SCAN_DIRS and i == 0:
                     continue
                 if not SNAKE.match(stem):
                     bad = self.root.joinpath(*parts[: i + 1])

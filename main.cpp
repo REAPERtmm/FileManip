@@ -47,23 +47,24 @@ int main(int argc, char* argv[])
     }
     */
 
-    /*
-    fm::FileBuffer png_file;
+
+    std::cout << "\n\n" << "Processing PNG" << std::endl;
+    fm::FileStream png_file;
     png_file.Open("../resources/png/img.png", fm::EFileMode::READ_AND_WRITE);
     fm::FileData_PNG png_data;
     png_data.Init(&png_file);
     png_file.Close();
-    */
 
-    /*
+
+    std::cout << "\n\n" << "Processing JPEG" << std::endl;
     fm::FileBuffer jpeg_file;
     jpeg_file.Open("../resources/jpg/img.jpg", fm::EFileMode::READ_AND_WRITE);
     fm::FileData_JPEG jpeg_data;
     jpeg_data.Init(&jpeg_file);
     jpeg_file.Close();
-    */
 
 
+    std::cout << "\n\n" << "Processing BMP" << std::endl;
     fm::FileStream bmp_file;
     bmp_file.Open("../resources/bmp/test4.bmp", fm::EFileMode::READ_AND_WRITE);
     fm::FileData_BMP bmp_data;

@@ -20,25 +20,24 @@ namespace fm
     bool FileData_PNG::Extract()
     {
         uint64_t seeker = 0;
-        mp_file->Read(&m_header, 8, seeker);
+        if(mp_file->Read(&m_header, 8, seeker) != EFileError::OK) return true;
         seeker += 8;
         if (CheckHeaderValid() == false)
             return true;
 
         while (mp_file->EndOfFile(seeker) == false)
         {
-
             FileChunkHeader_PNG chunk{};
-            mp_file->Read(&chunk, 8, seeker);
+            if (mp_file->Read(&chunk, 8, seeker) != EFileError::OK) return true;
             seeker += 8;
 
             chunk.dataSize = BitHelper::InverseEndianness(&chunk.dataSize);
 
             auto* data = new uint8_t[chunk.dataSize];
-            mp_file->Read(data, chunk.dataSize, seeker);
+            if (mp_file->Read(data, chunk.dataSize, seeker) != EFileError::OK) return true;
             seeker += chunk.dataSize;
 
-            mp_file->Read(&chunk.crc, 4, seeker);
+            if (mp_file->Read(&chunk.crc, 4, seeker) != EFileError::OK) return true;
             seeker += 4;
             chunk.crc = BitHelper::InverseEndianness(&chunk.crc);
 

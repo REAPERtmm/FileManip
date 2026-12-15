@@ -78,6 +78,7 @@ namespace fm
         EFileMode m_mode        = EFileMode::READ;
         std::FILE* mp_file      = nullptr;
 
+        EFileError Seek(uint64_t position, int origin = SEEK_SET) const;
     public:
         BaseFile() = default;
         BaseFile(const char* filepath, EFileMode mode);
@@ -90,6 +91,7 @@ namespace fm
         virtual EFileError Read(void* p_buffer, uint64_t byte_size, uint64_t start)      = 0;
         virtual EFileError Write(const void* buffer, uint64_t byte_size, uint64_t start) = 0;
         virtual EFileError Create(const char* filepath, uint64_t byte_size)              = 0;
+        [[nodiscard]] virtual uint64_t GetFileByteSize() const;
     };
 
     class FileStream : public BaseFile
@@ -106,9 +108,12 @@ namespace fm
         uint8_t* mp_buffer    = nullptr;
         uint64_t m_bufferSize = 0;
 
+        void ResizeBuffer(uint64_t size);
+        void ClearBuffer();
+
     public:
         [[nodiscard]] uint8_t* Data() const { return mp_buffer; }
-        [[nodiscard]] uint64_t GetFileByteSize() const;
+        [[nodiscard]] uint64_t GetFileByteSize() const override;
 
         EFileError Open(const char* filepath, EFileMode mode) override;
         EFileError Close() override;

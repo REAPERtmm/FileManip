@@ -31,13 +31,13 @@ jobs:
       - name: clang-format (mise en page)
         continue-on-error: ${{ vars.CONVENTIONS_BLOCKING != 'true' }}
         run: |
-          find src main.cpp -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.inl' -o -name '*.cpp' \) -print0 \
+          find include src main.cpp -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.inl' -o -name '*.cpp' \) -print0 \
             | xargs -0 clang-format-18 --dry-run --Werror
 
       - name: clang-tidy (nomenclature)
         continue-on-error: ${{ vars.CONVENTIONS_BLOCKING != 'true' }}
         run: |
-          find src main.cpp -type f -name '*.cpp' -print0 \
+          find include src main.cpp -type f -name '*.cpp' -print0 \
             | xargs -0 clang-tidy-18 -p build --quiet --warnings-as-errors='*'
 
       - name: Contrôles complémentaires (acronymes, pointeurs, includes...)
