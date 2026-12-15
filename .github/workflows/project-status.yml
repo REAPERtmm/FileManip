@@ -1,0 +1,31 @@
+name: Synchroniser le statut du Project
+
+on:
+  issues:
+    types: [opened, reopened, closed, edited, labeled, unlabeled]
+  schedule:
+    - cron: '*/30 * * * *'   # rattrape les changements de dépendances (pas d'évènement dédié)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Afficher sans modifier"
+        type: boolean
+        default: false
+
+concurrency:
+  group: project-status
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Synchroniser Backlog / Ready / Done
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}   # PAT : scopes "project" et "repo"
+          REPO: ${{ github.repository }}
+          PROJECT_OWNER: ${{ vars.PROJECT_OWNER }}     # ex. REAPERtmm
+          PROJECT_NUMBER: ${{ vars.PROJECT_NUMBER }}   # ex. 1
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: bash tools/sync_project_status.sh
