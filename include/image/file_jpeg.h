@@ -25,20 +25,20 @@ namespace fm
 
     enum class EFileDCTMode_JPEG : uint8_t
     {
-        UNKNOWN = 0x00,
-        BASE = 0xC0,
-        SEQUENTIAL = 0xC1,
-        PROGRESSIVE = 0xC2,
-        LOSSLESS = 0xC3,
-        DIFFERENTIAL_SEQUENTIAL = 0xC5,
-        DIFFERENTIAL_PROGRESSIVE = 0xC6,
-        DIFFERENTIAL_LOSSLESS = 0xC7,
-        EXTENDED_SEQUENTIAL_ARITHMETIC = 0xC9,
-        PROGRESSIVE_ARITHMETIC = 0xCA,
-        LOSSLESS_ARITHMETIC = 0xCB,
-        DIFFERENTIAL_SEQUENTIAL_ARITHMETIC = 0xCD,
+        UNKNOWN                             = 0x00,
+        BASE                                = 0xC0,
+        SEQUENTIAL                          = 0xC1,
+        PROGRESSIVE                         = 0xC2,
+        LOSSLESS                            = 0xC3,
+        DIFFERENTIAL_SEQUENTIAL             = 0xC5,
+        DIFFERENTIAL_PROGRESSIVE            = 0xC6,
+        DIFFERENTIAL_LOSSLESS               = 0xC7,
+        EXTENDED_SEQUENTIAL_ARITHMETIC      = 0xC9,
+        PROGRESSIVE_ARITHMETIC              = 0xCA,
+        LOSSLESS_ARITHMETIC                 = 0xCB,
+        DIFFERENTIAL_SEQUENTIAL_ARITHMETIC  = 0xCD,
         DIFFERENTIAL_PROGRESSIVE_ARITHMETIC = 0xCE,
-        DIFFERENTIAL_LOSSLESS_ARITHMETIC = 0xCF,
+        DIFFERENTIAL_LOSSLESS_ARITHMETIC    = 0xCF,
     };
 
     struct FileJPEG_SOF
@@ -48,7 +48,7 @@ namespace fm
         uint16_t height;
         uint16_t width;
         uint8_t numComponent;
-        FileJPEGComponent_SOF *pComponents;
+        FileJPEGComponent_SOF* pComponents;
         EFileDCTMode_JPEG dctMode = EFileDCTMode_JPEG::UNKNOWN;
     };
 
@@ -58,7 +58,7 @@ namespace fm
         [[nodiscard]] uint8_t TableId() const { return tableInfo & 0x0f; }
         uint8_t tableInfo;
         uint8_t numHuffmanCode[16];
-        uint8_t *pValues;
+        uint8_t* pValues;
         uint32_t numValues;
     };
 
@@ -96,25 +96,25 @@ namespace fm
         static constexpr uint8_t MARKER = 0xDA;
         uint16_t length;
         uint8_t numComponent;
-        FileJPEGComponent_SOS *pComponents;
+        FileJPEGComponent_SOS* pComponents;
         uint8_t spectralSelectionStart;
         uint8_t spectralSelectionEnd;
         uint8_t successiveApproximation;
-        std::vector<std::vector<uint8_t> > segments;
+        std::vector<std::vector<uint8_t>> segments;
     };
 
     struct FileJPEG_APP
     {
         static constexpr uint8_t MARKER = 0xE0;
-        uint16_t length = 0;
-        uint8_t *pData = nullptr;
+        uint16_t length                 = 0;
+        uint8_t* pData                  = nullptr;
     };
 
     struct FileJPEG_COM
     {
         static constexpr uint8_t MARKER = 0xFE;
-        uint16_t length = 0;
-        char *pComment = nullptr;
+        uint16_t length                 = 0;
+        char* pComment                  = nullptr;
     };
 
     struct FileFrame_JPEG
@@ -144,15 +144,15 @@ namespace fm
 
         uint64_t ProcessDRI(uint64_t start, uint8_t marker);
 
-        uint64_t ProcessSOS(uint64_t start, uint8_t marker, FileJPEG_SOS *&ptr);
+        uint64_t ProcessSOS(uint64_t start, uint8_t marker, FileJPEG_SOS*& ptr);
 
         uint64_t ProcessAPP(uint64_t start, uint8_t marker);
 
         uint64_t ProcessCOM(uint64_t start, uint8_t marker);
 
-        static void ProcessRST(uint64_t start, uint8_t marker, FileJPEG_SOS *&ptr);
+        static void ProcessRST(uint64_t start, uint8_t marker, FileJPEG_SOS*& ptr);
 
-        static void AddData(uint8_t byte, std::vector<uint8_t> *buffer);
+        static void AddData(uint8_t byte, std::vector<uint8_t>* buffer);
 
     public:
         FileData_JPEG() = default;
