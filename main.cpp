@@ -1,24 +1,27 @@
 #include <filesystem>
 
-#include "src/include/Raw/zlib_helper.h"
+#include <raw/zlib_helper.h>
 #include <filesystem>
 
-int main(int argc, char* argv[]) {
-    const char* DATA = "Quand le chat n'est pas la, les souris dancent.";
-    const uint64_t LENGTH = std::strlen(DATA);
+int main(int argc, char* argv[])
+{
+    const char* data      = "Quand le chat n'est pas la, les souris dancent.";
+    const uint64_t length = std::strlen(data);
 
     uint8_t* output;
-    uint64_t size = fm::ZLIB_Helper::CompressZLIB(fm::BitHelper::PointerCast<uint8_t>(DATA), LENGTH, &output);
+    uint64_t size = fm::Helper_ZLIB::CompressZLIB(fm::BitHelper::PointerCast<uint8_t>(data), length, &output);
 
-    if (size == 0) {
+    if (size == 0)
+    {
         std::cerr << "Failed to compress DATA" << std::endl;
         return 1;
     }
-    std::cout << "DATA successfully compressed from " << LENGTH << " bytes to " << size << " bytes" << std::endl;
+    std::cout << "DATA successfully compressed from " << length << " bytes to " << size << " bytes" << std::endl;
 
     uint8_t* buffer;
-    uint64_t buffer_size = fm::ZLIB_Helper::DecompressZLIB(output, size, &buffer);
-    if (buffer_size == 0) {
+    uint64_t buffer_size = fm::Helper_ZLIB::DecompressZLIB(output, size, &buffer);
+    if (buffer_size == 0)
+    {
         std::cerr << "Failed to decompress datas" << std::endl;
         return 1;
     }
@@ -29,7 +32,7 @@ int main(int argc, char* argv[]) {
 
     auto path = (resource_dir / "sample" / "09_final_multibloc.zlib").generic_string();
     fm::FileBuffer sample_file;
-    if (sample_file.open(path.c_str(), fm::FileMode::READ_AND_WRITE) != fm::FileError::OK) {
+    if (sample_file.open(path.c_str(), fm::FileMode::READ_AND_WRITE) != fm::EFileError::OK) {
         return 1;
     };
     uint8_t* buffer;

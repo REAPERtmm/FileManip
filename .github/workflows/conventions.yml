@@ -1,0 +1,45 @@
+name: conventions
+
+# Contrôle de la mise en page et de la nomenclature à chaque push et pull request.
+# NON BLOQUANT tant que la variable de dépôt CONVENTIONS_BLOCKING n'est pas 'true'
+# (GitHub : Settings > Secrets and variables > Actions > Variables).
+# À passer à 'true' une fois la passe de renommage terminée.
+on:
+  push:
+  pull_request:
+
+jobs:
+  conventions:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer les outils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 clang-tidy-18 clang-format-18
+          python3 -m pip install --user cmake libclang
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      # CMake 3.31 minimum (voir CMakeLists.txt) : on prend celui de pip, pas celui d'apt.
+      - name: Générer compile_commands.json
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: clang-format (mise en page)
+        continue-on-error: ${{ vars.CONVENTIONS_BLOCKING != 'true' }}
+        run: |
+          find src main.cpp -type f \( -name '*.h' -o -name '*.hpp' -o -name '*.inl' -o -name '*.cpp' \) -print0 \
+            | xargs -0 clang-format-18 --dry-run --Werror
+
+      - name: clang-tidy (nomenclature)
+        continue-on-error: ${{ vars.CONVENTIONS_BLOCKING != 'true' }}
+        run: |
+          find src main.cpp -type f -name '*.cpp' -print0 \
+            | xargs -0 clang-tidy-18 -p build --quiet --warnings-as-errors='*'
+
+      - name: Contrôles complémentaires (acronymes, pointeurs, includes...)
+        continue-on-error: ${{ vars.CONVENTIONS_BLOCKING != 'true' }}
+        run: python3 tools/check_conventions.py
