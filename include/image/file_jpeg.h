@@ -79,7 +79,7 @@ namespace fm
 
     struct FileJPEG_DQT
     {
-        static constexpr uint8_t MARKER = 0xD8;
+        static constexpr uint8_t MARKER = 0xDB;
         uint16_t length;
         std::vector<FileQuantizationTable_JPEG> quantizationTables;
     };

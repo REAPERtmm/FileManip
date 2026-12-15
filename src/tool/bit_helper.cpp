@@ -47,11 +47,6 @@ namespace fm
         return static_cast<uint8_t>((value * 255) / max_value);
     }
 
-    uint8_t BitHelper::ReverseBits(uint8_t v)
-    {
-        return v ^ 0b11111111;
-    }
-
     uint16_t BitHelper::InverseEndianness(const uint16_t* value)
     {
         const uint8_t* ptr = static_cast<const uint8_t*>(static_cast<const void*>(value));

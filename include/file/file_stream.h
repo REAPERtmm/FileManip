@@ -64,7 +64,7 @@ namespace fm
     static EFileError SafeOpenFile(const char* path, const char* mode, std::FILE** pp_file)
     {
 #ifdef _WIN32 // MinGW et MSVC
-        return static_cast<FileError>(fopen_s(ppFile, path, mode));
+        return static_cast<EFileError>(fopen_s(pp_file, path, mode));
 #else // Linux, WSL, macOS
         (*pp_file) = std::fopen(path, mode);
         return (*pp_file == nullptr ? EFileError::GENERAL_ERROR : EFileError::OK);

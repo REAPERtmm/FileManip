@@ -102,7 +102,7 @@ namespace fm
 
     void Helper_ZLIB::Header_ZLIB::Build(uint8_t block_window_size, uint8_t level, bool use_dict, uint8_t dict0, uint8_t dict1, uint8_t dict2, uint8_t dict3)
     {
-        block_window_size %= 7;
+        block_window_size %= 8;
         cmf = COMPRESSION_METHOD_ZLIB_DEFLATE | block_window_size << 4;
 
         level %= 4;

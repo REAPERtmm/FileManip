@@ -52,10 +52,10 @@ namespace fm
                 continue;
             }
 
-            const auto chunk_extract_func = CHUNK_EXTRACT_FUNC_TABLE.at(chunk.chunkTypeEnum);
-            if (chunk_extract_func != nullptr)
+            const auto chunk_extract_func = CHUNK_EXTRACT_FUNC_TABLE.find(chunk.chunkTypeEnum);
+            if (chunk_extract_func != CHUNK_EXTRACT_FUNC_TABLE.end())
             {
-                chunk_extract_func(*this, data, chunk.dataSize);
+                chunk_extract_func->second(*this, data, chunk.dataSize);
             }
 
             m_chunksHeader.push_back(chunk);

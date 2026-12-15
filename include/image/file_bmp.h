@@ -129,8 +129,8 @@ namespace fm
         uint32_t headerSize;
 
         // DIB
-        FileCOREHeader_BMP* pCoreHeader;
-        FileINFOHeader_BMP* pInfoHeader;
+        FileCOREHeader_BMP* pCoreHeader = nullptr;
+        FileINFOHeader_BMP* pInfoHeader = nullptr;
 
         bool useMask     = false;
         uint32_t mask[4] = { 0, 0, 0, 0 };

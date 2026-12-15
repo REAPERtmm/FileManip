@@ -3,6 +3,9 @@
 #include <raw/zlib_helper.h>
 #include <filesystem>
 
+#include "image/file_jpeg.h"
+#include "image/file_png.h"
+
 int main(int argc, char* argv[])
 {
     const char* data      = "Quand le chat n'est pas la, les souris dancent.";
@@ -46,27 +49,26 @@ int main(int argc, char* argv[])
 
     /*
     fm::FileBuffer png_file;
-    png_file.open("png/img.png", fm::FileMode::READ_AND_WRITE);
-    fm::FileDataPNG png_data;
-    png_data.init(&png_file);
-    png_file.close();
+    png_file.Open("../resources/png/img.png", fm::EFileMode::READ_AND_WRITE);
+    fm::FileData_PNG png_data;
+    png_data.Init(&png_file);
+    png_file.Close();
     */
 
     /*
     fm::FileBuffer jpeg_file;
-    jpeg_file.open("jpg/blue.jpg", fm::FileMode::READ_AND_WRITE);
-    fm::FileDataJPEG jpeg_data;
-    jpeg_data.init(&jpeg_file);
-    jpeg_file.close();
+    jpeg_file.Open("../resources/jpg/img.jpg", fm::EFileMode::READ_AND_WRITE);
+    fm::FileData_JPEG jpeg_data;
+    jpeg_data.Init(&jpeg_file);
+    jpeg_file.Close();
     */
 
-    /*
-    fm::FileStream file;
-    file.open("bmp/test6_rle4.bmp", fm::FileMode::READ_AND_WRITE);
-    fm::FileDataBMP data;
-    data.init(&file);
-    file.close();
-    */
+
+    fm::FileStream bmp_file;
+    bmp_file.Open("../resources/bmp/test6_rle4.bmp", fm::EFileMode::READ_AND_WRITE);
+    fm::FileData_BMP bmp_data;
+    bmp_data.Init(&bmp_file);
+    bmp_file.Close();
 
     return 0;
 }

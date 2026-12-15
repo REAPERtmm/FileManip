@@ -177,8 +177,8 @@ namespace fm
 
     void FileData_BMP::ExtractRawData(uint64_t start)
     {
-        m_bytesPerRow     = static_cast<uint8_t>(static_cast<float>(m_header.GetWidth() * m_header.GetBitsPerPixel() + 31) / 32.0f) * 4;
-        m_usedBytesPerRow = static_cast<uint8_t>(static_cast<float>(m_header.GetWidth() * m_header.GetBitsPerPixel()) / 8.0f);
+        m_bytesPerRow     = static_cast<uint16_t>(static_cast<float>(m_header.GetWidth() * m_header.GetBitsPerPixel() + 31) / 32.0f) * 4;
+        m_usedBytesPerRow = static_cast<uint16_t>(static_cast<float>(m_header.GetWidth() * m_header.GetBitsPerPixel()) / 8.0f);
         m_dataSize        = m_header.GetHeight() * m_bytesPerRow;
         mp_rawData        = new uint8_t[m_dataSize];
         mp_file->Read(mp_rawData, m_dataSize, start);

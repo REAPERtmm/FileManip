@@ -36,8 +36,6 @@ namespace fm
         // scale_to_255(128, 16) = 0.25 * 255 = 64
         static uint8_t ScaleTo255(uint32_t value, int bit_width);
 
-        static uint8_t ReverseBits(uint8_t v);
-
         static uint16_t InverseEndianness(const uint16_t* value);
 
         static uint32_t InverseEndianness(const uint32_t* value);
