@@ -9,9 +9,8 @@
 
 namespace fm
 {
-
     constexpr uint8_t PNG_SIGNATURE = 0x89;
-    constexpr uint32_t PNG          = 0x00474E50;
+    constexpr uint32_t PNG = 0x00474E50;
 
 #pragma pack(push, 1)
 
@@ -49,35 +48,37 @@ namespace fm
 
     enum class EColorType_PNG : uint8_t
     {
-        GRAYSCALE        = 0,
-        TRUE_COLOR       = 2,
-        INDEXED          = 3,
-        GRAYSCALE_ALPHA  = 4,
+        GRAYSCALE = 0,
+        TRUE_COLOR = 2,
+        INDEXED = 3,
+        GRAYSCALE_ALPHA = 4,
         TRUE_COLOR_ALPHA = 6,
     };
 
     enum class ERenderingIntent_PNG : uint8_t
     {
-        PERCEPTUAL            = 0,
+        PERCEPTUAL = 0,
         RELATIVE_COLORIMETRIC = 1,
-        SATURATION            = 2,
+        SATURATION = 2,
         ABSOLUTE_COLORIMETRIC = 3,
     };
 
     enum class EPhysicalUnit_PNG : uint8_t
     {
         UNKNOWN = 0,
-        METER   = 1
+        METER = 1
     };
 
     struct FileChunkHeader_PNG
     {
         uint32_t dataSize;
+
         union
         {
             uint8_t chunkType[4];
             EChunkType_PNG chunkTypeEnum;
         };
+
         uint32_t crc;
     };
 
@@ -100,6 +101,7 @@ namespace fm
     struct FileChunkPNG_TRNS
     {
         EColorType_PNG colorType;
+
         union
         {
             uint16_t grayValue;
@@ -109,8 +111,7 @@ namespace fm
 
         ~FileChunkPNG_TRNS()
         {
-            if (colorType == EColorType_PNG::INDEXED)
-            {
+            if (colorType == EColorType_PNG::INDEXED) {
                 paletteIndices.~vector<uint8_t>();
             }
         }
@@ -190,15 +191,18 @@ namespace fm
     struct FileChunkPNG_SBIT
     {
         EColorType_PNG colorType;
+
         union
         {
             uint8_t grayValue = 0;
             ColorRGB8u rgbValue;
+
             struct
             {
                 uint8_t gray;
                 uint8_t alpha;
             } grayAlphaValue;
+
             ColorRGBA8u rgbaValue;
         };
     };
@@ -219,16 +223,23 @@ namespace fm
     {
         std::string name;
         uint8_t sampleDepth;
-        uint8_t* pEntries;
+        uint8_t *pEntries;
         uint32_t entryCount;
 
-        [[nodiscard]] PaletteEntry8_SPLT* GetEntries8() const { return BitHelper::PointerCast<PaletteEntry8_SPLT>(pEntries); }
-        [[nodiscard]] PaletteEntry16_SPLT* GetEntries16() const { return BitHelper::PointerCast<PaletteEntry16_SPLT>(pEntries); }
+        [[nodiscard]] PaletteEntry8_SPLT *GetEntries8() const
+        {
+            return BitHelper::PointerCast<PaletteEntry8_SPLT>(pEntries);
+        }
+
+        [[nodiscard]] PaletteEntry16_SPLT *GetEntries16() const
+        {
+            return BitHelper::PointerCast<PaletteEntry16_SPLT>(pEntries);
+        }
     };
 
     struct FileChunkPNG_HIST
     {
-        FileChunkPNG_PLTE* pPLTE;
+        FileChunkPNG_PLTE *pPLTE;
         std::vector<uint16_t> frequencies;
     };
 
@@ -248,17 +259,17 @@ namespace fm
     {
         FileChunkPNG_IHDR m_ihdr;
 
-        FileChunkPNG_PLTE* mp_plte = nullptr;
-        FileChunkPNG_TRNS* mp_trns = nullptr;
-        FileChunkPNG_GAMA* mp_gama = nullptr;
-        FileChunkPNG_CHRM* mp_chrm = nullptr;
-        FileChunkPNG_SRGB* mp_srgb = nullptr;
-        FileChunkPNG_ICCP* mp_iccp = nullptr;
-        FileChunkPNG_BKGD* mp_bkgd = nullptr;
-        FileChunkPNG_PHYS* mp_phys = nullptr;
-        FileChunkPNG_SBIT* mp_sbit = nullptr;
-        FileChunkPNG_HIST* mp_hist = nullptr;
-        FileChunkPNG_TIME* mp_time = nullptr;
+        FileChunkPNG_PLTE *mp_plte = nullptr;
+        FileChunkPNG_TRNS *mp_trns = nullptr;
+        FileChunkPNG_GAMA *mp_gama = nullptr;
+        FileChunkPNG_CHRM *mp_chrm = nullptr;
+        FileChunkPNG_SRGB *mp_srgb = nullptr;
+        FileChunkPNG_ICCP *mp_iccp = nullptr;
+        FileChunkPNG_BKGD *mp_bkgd = nullptr;
+        FileChunkPNG_PHYS *mp_phys = nullptr;
+        FileChunkPNG_SBIT *mp_sbit = nullptr;
+        FileChunkPNG_HIST *mp_hist = nullptr;
+        FileChunkPNG_TIME *mp_time = nullptr;
 
         std::vector<FileChunkPNG_TEXT> m_text;
         std::vector<FileChunkPNG_ZTXT> m_ztxt;
@@ -269,52 +280,71 @@ namespace fm
         std::vector<FileChunkHeader_PNG> m_chunksHeader;
 
         bool Extract() override;
+
         bool CheckHeaderValid();
 
-        static void ExtractChunkIHDR(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkPLTE(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkIDAT(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkIEND(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkTRNS(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkGAMA(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkCHRM(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkSRGB(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkICCP(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkTEXT(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkZTXT(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkITXT(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkBKGD(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkPHYS(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkSBIT(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkSPLT(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkHIST(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
-        static void ExtractChunkTIME(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
+        static void ExtractChunkIHDR(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
 
-        using ChunkExtractFunc = void (*)(FileData_PNG& png_data, const uint8_t* data, uint32_t data_size);
+        static void ExtractChunkPLTE(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkIDAT(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkIEND(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkTRNS(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkGAMA(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkCHRM(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkSRGB(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkICCP(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkTEXT(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkZTXT(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkITXT(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkBKGD(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkPHYS(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkSBIT(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkSPLT(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkHIST(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        static void ExtractChunkTIME(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
+
+        using ChunkExtractFunc = void (*)(FileData_PNG &png_data, const uint8_t *data, uint32_t data_size);
 
         const std::map<EChunkType_PNG, ChunkExtractFunc> CHUNK_EXTRACT_FUNC_TABLE = {
-            { EChunkType_PNG::IHDR, ExtractChunkIHDR },
-            { EChunkType_PNG::PLTE, ExtractChunkPLTE },
-            { EChunkType_PNG::IDAT, ExtractChunkIDAT },
-            { EChunkType_PNG::IEND, ExtractChunkIEND },
-            { EChunkType_PNG::TRNS, ExtractChunkTRNS },
-            { EChunkType_PNG::GAMA, ExtractChunkGAMA },
-            { EChunkType_PNG::CHRM, ExtractChunkCHRM },
-            { EChunkType_PNG::SRGB, ExtractChunkSRGB },
-            { EChunkType_PNG::ICCP, ExtractChunkICCP },
-            { EChunkType_PNG::TEXT, ExtractChunkTEXT },
-            { EChunkType_PNG::ZTXT, ExtractChunkZTXT },
-            { EChunkType_PNG::ITXT, ExtractChunkITXT },
-            { EChunkType_PNG::BKGD, ExtractChunkBKGD },
-            { EChunkType_PNG::PHYS, ExtractChunkPHYS },
-            { EChunkType_PNG::SBIT, ExtractChunkSBIT },
-            { EChunkType_PNG::SPLT, ExtractChunkSPLT },
-            { EChunkType_PNG::HIST, ExtractChunkHIST },
-            { EChunkType_PNG::TIME, ExtractChunkTIME },
+            {EChunkType_PNG::IHDR, ExtractChunkIHDR},
+            {EChunkType_PNG::PLTE, ExtractChunkPLTE},
+            {EChunkType_PNG::IDAT, ExtractChunkIDAT},
+            {EChunkType_PNG::IEND, ExtractChunkIEND},
+            {EChunkType_PNG::TRNS, ExtractChunkTRNS},
+            {EChunkType_PNG::GAMA, ExtractChunkGAMA},
+            {EChunkType_PNG::CHRM, ExtractChunkCHRM},
+            {EChunkType_PNG::SRGB, ExtractChunkSRGB},
+            {EChunkType_PNG::ICCP, ExtractChunkICCP},
+            {EChunkType_PNG::TEXT, ExtractChunkTEXT},
+            {EChunkType_PNG::ZTXT, ExtractChunkZTXT},
+            {EChunkType_PNG::ITXT, ExtractChunkITXT},
+            {EChunkType_PNG::BKGD, ExtractChunkBKGD},
+            {EChunkType_PNG::PHYS, ExtractChunkPHYS},
+            {EChunkType_PNG::SBIT, ExtractChunkSBIT},
+            {EChunkType_PNG::SPLT, ExtractChunkSPLT},
+            {EChunkType_PNG::HIST, ExtractChunkHIST},
+            {EChunkType_PNG::TIME, ExtractChunkTIME},
         };
 
     public:
-        FileData_PNG()           = default;
+        FileData_PNG() = default;
+
         ~FileData_PNG() override = default;
 
         uint32_t GetType() override { return static_cast<uint32_t>(EFileDataType::IMAGE); }

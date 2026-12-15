@@ -8,8 +8,7 @@ namespace fm
         if (mask == 0)
             return 0;
         uint8_t shift = 0;
-        while ((mask & 1) == 0)
-        {
+        while ((mask & 1) == 0) {
             mask >>= 1;
             shift++;
         }
@@ -19,8 +18,7 @@ namespace fm
     uint8_t BitHelper::CountSetBits(uint32_t mask)
     {
         uint8_t count = 0;
-        while (mask)
-        {
+        while (mask) {
             count += mask & 1;
             mask >>= 1;
         }
@@ -30,11 +28,9 @@ namespace fm
     uint8_t BitHelper::CreateLeftMask(uint8_t bit_count)
     {
         uint32_t mask = 0;
-        for (uint8_t i = 0; i < 8; ++i)
-        {
+        for (uint8_t i = 0; i < 8; ++i) {
             mask <<= 1;
-            if (i < bit_count)
-            {
+            if (i < bit_count) {
                 mask += 1;
             }
         }
@@ -47,34 +43,36 @@ namespace fm
         return static_cast<uint8_t>((value * 255) / max_value);
     }
 
-    uint16_t BitHelper::InverseEndianness(const uint16_t* value)
+    uint16_t BitHelper::InverseEndianness(const uint16_t *value)
     {
-        const uint8_t* ptr = static_cast<const uint8_t*>(static_cast<const void*>(value));
+        const uint8_t *ptr = static_cast<const uint8_t *>(static_cast<const void *>(value));
         return static_cast<uint16_t>(ptr[0]) << 8 | static_cast<uint16_t>(ptr[1]);
     }
 
-    uint32_t BitHelper::InverseEndianness(const uint32_t* value)
+    uint32_t BitHelper::InverseEndianness(const uint32_t *value)
     {
-        const uint8_t* ptr = static_cast<const uint8_t*>(static_cast<const void*>(value));
-        return static_cast<uint32_t>(ptr[0]) << 24 | static_cast<uint32_t>(ptr[1]) << 16 | static_cast<uint32_t>(ptr[2]) << 8 | static_cast<uint32_t>(ptr[3]);
+        const uint8_t *ptr = static_cast<const uint8_t *>(static_cast<const void *>(value));
+        return static_cast<uint32_t>(ptr[0]) << 24 | static_cast<uint32_t>(ptr[1]) << 16 | static_cast<uint32_t>(ptr[2])
+               << 8 | static_cast<uint32_t>(ptr[3]);
     }
 
-    uint64_t BitHelper::InverseEndianness(const uint64_t* value)
+    uint64_t BitHelper::InverseEndianness(const uint64_t *value)
     {
-        const uint8_t* ptr = PointerCast<const uint8_t>(value);
-        return static_cast<uint64_t>(ptr[0]) << 56 | static_cast<uint64_t>(ptr[1]) << 48 | static_cast<uint64_t>(ptr[2]) << 40 | static_cast<uint64_t>(ptr[3]) << 32 | static_cast<uint64_t>(ptr[4]) << 24 | static_cast<uint64_t>(ptr[5]) << 16 | static_cast<uint64_t>(ptr[6]) << 8 | static_cast<uint64_t>(ptr[7]);
+        const uint8_t *ptr = PointerCast<const uint8_t>(value);
+        return static_cast<uint64_t>(ptr[0]) << 56 | static_cast<uint64_t>(ptr[1]) << 48 | static_cast<uint64_t>(ptr[2])
+               << 40 | static_cast<uint64_t>(ptr[3]) << 32 | static_cast<uint64_t>(ptr[4]) << 24 | static_cast<uint64_t>
+               (ptr[5]) << 16 | static_cast<uint64_t>(ptr[6]) << 8 | static_cast<uint64_t>(ptr[7]);
     }
 
 
-    void BitHelper::InverseEndianness(uint8_t* data, uint8_t size)
+    void BitHelper::InverseEndianness(uint8_t *data, uint8_t size)
     {
-        for (uint8_t i = 0; i * 2 < size - 1; ++i)
-        {
-            uint8_t& a = data[i];
-            uint8_t& b = data[size - i - 1];
-            a          = a ^ b;
-            b          = a ^ b;
-            a          = a ^ b;
+        for (uint8_t i = 0; i * 2 < size - 1; ++i) {
+            uint8_t &a = data[i];
+            uint8_t &b = data[size - i - 1];
+            a = a ^ b;
+            b = a ^ b;
+            a = a ^ b;
         }
     }
 
@@ -83,11 +81,10 @@ namespace fm
         return *PointerCast<char>(&v);
     }
 
-    std::string BitHelper::ReadNextAsString(BaseFile& file, uint64_t start)
+    std::string BitHelper::ReadNextAsString(BaseFile &file, uint64_t start)
     {
         uint64_t string_size = 0;
-        while (true)
-        {
+        while (true) {
             if (file.EndOfFile(start + string_size))
                 break;
 
@@ -104,11 +101,10 @@ namespace fm
         return r;
     }
 
-    std::string BitHelper::ReadNextAsString(const uint8_t* data, uint64_t data_size, uint64_t start)
+    std::string BitHelper::ReadNextAsString(const uint8_t *data, uint64_t data_size, uint64_t start)
     {
         uint64_t string_size = 0;
-        while (true)
-        {
+        while (true) {
             if (start + string_size >= data_size)
                 break;
 
@@ -124,11 +120,11 @@ namespace fm
         return r;
     }
 
-    void BitReader::Reset(const uint8_t* data, uint8_t bit_shift)
+    void BitReader::Reset(const uint8_t *data, uint8_t bit_shift)
     {
-        mp_flux   = data;
+        mp_flux = data;
         m_bytePos = 0;
-        m_bitPos  = bit_shift;
+        m_bitPos = bit_shift;
     }
 
     void BitReader::AlignToByte()
@@ -142,8 +138,7 @@ namespace fm
     void BitReader::AdvanceBits(uint32_t offset)
     {
         m_bitPos += offset;
-        while (m_bitPos >= 8)
-        {
+        while (m_bitPos >= 8) {
             m_bitPos -= 8;
             AdvanceBytes(1);
         }
@@ -157,8 +152,7 @@ namespace fm
     void BitReader::RewindBits(uint32_t offset)
     {
         m_bitPos -= offset;
-        while (m_bitPos < 0)
-        {
+        while (m_bitPos < 0) {
             m_bitPos += 8;
             RewindBytes(1);
         }
@@ -166,10 +160,9 @@ namespace fm
 
     void BitReader::RewindBytes(uint32_t offset)
     {
-        if (offset > m_bytePos)
-        {
+        if (offset > m_bytePos) {
             m_bytePos = 0;
-            m_bitPos  = 0;
+            m_bitPos = 0;
             return;
         }
         m_bytePos -= offset;
@@ -177,14 +170,12 @@ namespace fm
 
     uint64_t BitReader::ReadBitsLSB(uint8_t n)
     {
-        if (n > 64)
-        {
+        if (n > 64) {
             std::cerr << "Unable to read that many bits at once" << std::endl;
             return 0;
         }
         uint64_t result = 0;
-        for (int i = 0; i < n; i++)
-        {
+        for (int i = 0; i < n; i++) {
             uint64_t bit = ReadBit();
             result |= (bit << i);
         }
@@ -193,14 +184,12 @@ namespace fm
 
     uint64_t BitReader::ReadBitsMSB(uint8_t n)
     {
-        if (n > 64)
-        {
+        if (n > 64) {
             std::cerr << "Unable to read that many bits at once" << std::endl;
             return 0;
         }
         uint64_t result = 0;
-        for (int i = 0; i < n; i++)
-        {
+        for (int i = 0; i < n; i++) {
             uint64_t bit = ReadBit();
             result |= (bit << (n - i - 1));
         }
@@ -215,8 +204,7 @@ namespace fm
 
         std::stringstream stream{};
         char c = 'A';
-        while (c != '\0')
-        {
+        while (c != '\0') {
             c = BitHelper::ReadAsChar((this->*(it->second))(8));
             stream << c;
         }
@@ -230,7 +218,7 @@ namespace fm
         return bit;
     }
 
-    const uint8_t* BitReader::Data() const
+    const uint8_t *BitReader::Data() const
     {
         return mp_flux + m_bytePos;
     }
@@ -251,7 +239,7 @@ namespace fm
         m_flux.push_back(0);
     }
 
-    const uint8_t* BitWriter::Data() const
+    const uint8_t *BitWriter::Data() const
     {
         return m_flux.data();
     }
@@ -269,8 +257,7 @@ namespace fm
     void BitWriter::AdvanceBits(uint32_t offset)
     {
         m_bitPos += offset;
-        while (m_bitPos >= 8)
-        {
+        while (m_bitPos >= 8) {
             m_bitPos -= 8;
             AdvanceBytes(1);
         }
@@ -278,11 +265,9 @@ namespace fm
 
     void BitWriter::AdvanceBytes(uint32_t offset)
     {
-        for (uint32_t i = 0; i < offset; ++i)
-        {
+        for (uint32_t i = 0; i < offset; ++i) {
             m_bytePos++;
-            if (m_flux.size() == m_bytePos)
-            {
+            if (m_flux.size() == m_bytePos) {
                 m_flux.push_back(0);
             }
         }
@@ -291,8 +276,7 @@ namespace fm
     void BitWriter::RewindBits(uint32_t offset)
     {
         m_bitPos -= offset;
-        while (m_bitPos < 0)
-        {
+        while (m_bitPos < 0) {
             m_bitPos += 8;
             RewindBytes(1);
         }
@@ -300,10 +284,9 @@ namespace fm
 
     void BitWriter::RewindBytes(uint32_t offset)
     {
-        if (offset > m_bytePos)
-        {
+        if (offset > m_bytePos) {
             m_bytePos = 0;
-            m_bitPos  = 0;
+            m_bitPos = 0;
             return;
         }
         m_bytePos -= offset;
@@ -311,8 +294,7 @@ namespace fm
 
     void BitWriter::AlignToByte()
     {
-        while (m_bitPos != 0)
-        {
+        while (m_bitPos != 0) {
             WriteBit(0);
         }
     }
@@ -327,13 +309,11 @@ namespace fm
 
     void BitWriter::WriteBitsMSB(uint64_t bits, uint8_t bit_count)
     {
-        if (bit_count > 64)
-        {
+        if (bit_count > 64) {
             std::cerr << "Unable to read that many bits at once" << std::endl;
             return;
         }
-        for (uint64_t i = 0; i < bit_count; ++i)
-        {
+        for (uint64_t i = 0; i < bit_count; ++i) {
             uint8_t bit = bits >> (bit_count - i - 1) & 1;
             WriteBit(bit);
         }
@@ -341,16 +321,13 @@ namespace fm
 
     void BitWriter::WriteBitsLSB(uint64_t bits, uint8_t bit_count)
     {
-        if (bit_count > 64)
-        {
+        if (bit_count > 64) {
             std::cerr << "Unable to read that many bits at once" << std::endl;
             return;
         }
-        for (uint64_t i = 0; i < bit_count; ++i)
-        {
+        for (uint64_t i = 0; i < bit_count; ++i) {
             uint8_t bit = bits >> i & 1;
             WriteBit(bit);
         }
     }
-
 } // namespace fm

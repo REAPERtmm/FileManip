@@ -221,7 +221,8 @@ class Checker:
         if is_ptr and not pattern.match(name):
             self.add(path, line, col, "pointer-prefix", f"{name} : membre pointeur, attendu {expected}")
         elif not is_ptr and (PTR_PUBLIC.match(name) if public else PTR_PRIVATE.match(name)):
-            self.add(path, line, col, "pointer-prefix", f"{name} : préfixe de pointeur sur un membre qui n'en est pas un")
+            self.add(path, line, col, "pointer-prefix",
+                     f"{name} : préfixe de pointeur sur un membre qui n'en est pas un")
 
     def check_ast(self, files: list[Path], verbose: bool) -> None:
         try:
@@ -233,7 +234,7 @@ class Checker:
         type_kinds = {K.CLASS_DECL, K.STRUCT_DECL, K.UNION_DECL, K.ENUM_DECL,
                       K.TYPE_ALIAS_DECL, K.TYPEDEF_DECL, K.CLASS_TEMPLATE}
         named_kinds = type_kinds | {K.FUNCTION_DECL, K.CXX_METHOD, K.FUNCTION_TEMPLATE, K.FIELD_DECL,
-                                   K.VAR_DECL, K.PARM_DECL, K.ENUM_CONSTANT_DECL}
+                                    K.VAR_DECL, K.PARM_DECL, K.ENUM_CONSTANT_DECL}
         in_scope = {p.resolve() for p in files}
         args = ["-x", "c++", "-std=c++20", f"-I{self.root / 'include'}",
                 "-Wno-pragma-once-outside-header", '-DRESOURCES_DIR="x"']
@@ -268,7 +269,8 @@ class Checker:
 def main() -> int:
     here = Path(__file__).resolve().parent
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--root", type=Path, default=here.parent, help="racine du dépôt (défaut : dossier parent de tools/)")
+    ap.add_argument("--root", type=Path, default=here.parent,
+                    help="racine du dépôt (défaut : dossier parent de tools/)")
     ap.add_argument("--acronyms", type=Path, default=here / "acronyms.txt")
     ap.add_argument("--no-fail", action="store_true", help="toujours sortir avec le code 0")
     ap.add_argument("--verbose", action="store_true")

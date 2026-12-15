@@ -6,25 +6,23 @@
 #include <image/file_jpeg.h>
 #include <image/file_png.h>
 
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
-    const char* data      = "Quand le chat n'est pas la, les souris dancent.";
+    const char *data = "Quand le chat n'est pas la, les souris dancent.";
     const uint64_t length = std::strlen(data);
 
-    uint8_t* output;
+    uint8_t *output;
     uint64_t size = fm::Helper_ZLIB::CompressZLIB(fm::BitHelper::PointerCast<uint8_t>(data), length, &output);
 
-    if (size == 0)
-    {
+    if (size == 0) {
         std::cerr << "Failed to compress DATA" << std::endl;
         return 1;
     }
     std::cout << "DATA successfully compressed from " << length << " bytes to " << size << " bytes" << std::endl;
 
-    uint8_t* buffer;
+    uint8_t *buffer;
     uint64_t buffer_size = fm::Helper_ZLIB::DecompressZLIB(output, size, &buffer);
-    if (buffer_size == 0)
-    {
+    if (buffer_size == 0) {
         std::cerr << "Failed to decompress datas" << std::endl;
         return 1;
     }
