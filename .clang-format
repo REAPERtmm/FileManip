@@ -1,0 +1,31 @@
+# Mise en page FileManip.
+# Choix : 4 espaces, accolades à la ligne (Allman), namespace indenté, T* p, const à gauche,
+# pas de limite de colonne, saut de ligne final.
+Language: Cpp
+BasedOnStyle: LLVM
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 0
+BreakBeforeBraces: Allman
+NamespaceIndentation: All
+FixNamespaceComments: true
+AccessModifierOffset: -4
+IndentCaseLabels: true
+PointerAlignment: Left
+ReferenceAlignment: Left
+QualifierAlignment: Left
+InsertNewlineAtEOF: true
+LineEnding: DeriveLF
+Cpp11BracedListStyle: false
+SpaceBeforeParens: ControlStatements
+SortIncludes: Never
+ReflowComments: false
+MaxEmptyLinesToKeep: 2
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortEnumsOnASingleLine: false
+AlwaysBreakTemplateDeclarations: Yes
+AlignConsecutiveAssignments: Consecutive

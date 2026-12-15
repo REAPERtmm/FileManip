@@ -1,0 +1,60 @@
+# Acronymes connus du projet, un par ligne (en MAJUSCULES).
+# Utilisés par tools/check_conventions.py :
+#   - un acronyme en début de nom de type est interdit (il passe en suffixe),
+#   - un acronyme collé à la fin d'un nom de type doit être séparé : FileData_BMP,
+#   - le suffixe _ACRONYME d'un type doit figurer dans cette liste,
+#   - un acronyme mal casé dans un identifiant est refusé (Png, Bmp, Zlib...).
+# Un "~" devant un nom le marque comme ambigu (mot anglais courant) : il compte pour
+# les règles de position (début/fin de type), mais pas pour la détection "Png"/"Time".
+
+# Formats
+BMP
+PNG
+JPEG
+ZLIB
+
+# Couleurs
+RGB
+RGBA
+BGR
+BGRA
+
+# Divers
+ICC
+CRC
+DCT
+RLE
+LSB
+MSB
+
+# Chunks PNG
+IHDR
+PLTE
+IDAT
+IEND
+TRNS
+GAMA
+CHRM
+SRGB
+ICCP
+ZTXT
+ITXT
+BKGD
+PHYS
+SBIT
+SPLT
+~TEXT
+~HIST
+~TIME
+
+# Marqueurs JPEG
+SOF
+DHT
+DQT
+DRI
+SOS
+SOI
+EOI
+RST
+~APP
+~COM

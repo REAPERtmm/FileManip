@@ -1,0 +1,71 @@
+# Nomenclature FileManip (readability-identifier-naming).
+# Les règles non vérifiables par clang-tidy sont dans tools/check_conventions.py :
+#   acronymes en suffixe, préfixe des pointeurs membres, includes, TODO:, mots interdits, noms de fichiers.
+#
+# Rappel de la convention (voir README / réponses du formulaire) :
+#   types            PascalCase, un seul suffixe _ACRONYME autorisé (ex. FileData_BMP)
+#   enum             préfixe E (ex. EColorType_PNG), valeurs UPPER_SNAKE
+#   fonctions        PascalCase (publiques, privées, statiques)
+#   locaux/paramètres snake_case
+#   membres publics  camelBack       (pointeur : pMaVariable, vérifié par le script)
+#   membres privés   m_camelBack     (pointeur : mp_maVariable, vérifié par le script)
+#   membres statiques PascalCase
+#   constantes       UPPER_SNAKE (const > static > private)
+#   globales         UPPER_SNAKE
+Checks: '-*,readability-identifier-naming,bugprone-reserved-identifier'
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*/(src|include)/.*'
+FormatStyle: none
+CheckOptions:
+  # --- namespaces
+  - { key: readability-identifier-naming.NamespaceCase,            value: lower_case }
+
+  # --- types (le suffixe _ACRONYME est accepté par l'expression régulière, un seul underscore)
+  - { key: readability-identifier-naming.ClassCase,               value: CamelCase }
+  - { key: readability-identifier-naming.ClassIgnoredRegexp,      value: '^[A-Z][A-Za-z0-9]*_[A-Z0-9]+$' }
+  - { key: readability-identifier-naming.StructCase,              value: CamelCase }
+  - { key: readability-identifier-naming.StructIgnoredRegexp,     value: '^[A-Z][A-Za-z0-9]*_[A-Z0-9]+$' }
+  - { key: readability-identifier-naming.UnionCase,               value: CamelCase }
+  - { key: readability-identifier-naming.UnionIgnoredRegexp,      value: '^[A-Z][A-Za-z0-9]*_[A-Z0-9]+$' }
+  - { key: readability-identifier-naming.TypeAliasCase,           value: CamelCase }
+  - { key: readability-identifier-naming.TypeAliasIgnoredRegexp,  value: '^[A-Z][A-Za-z0-9]*_[A-Z0-9]+$' }
+  - { key: readability-identifier-naming.TypedefCase,             value: CamelCase }
+  - { key: readability-identifier-naming.TypedefIgnoredRegexp,    value: '^[A-Z][A-Za-z0-9]*_[A-Z0-9]+$' }
+  - { key: readability-identifier-naming.TemplateParameterCase,   value: CamelCase }
+
+  # --- enums : préfixe E, valeurs UPPER_SNAKE
+  - { key: readability-identifier-naming.EnumCase,                value: CamelCase }
+  - { key: readability-identifier-naming.EnumPrefix,              value: E }
+  - { key: readability-identifier-naming.EnumIgnoredRegexp,       value: '^E[A-Z][A-Za-z0-9]*_[A-Z0-9]+$' }
+  - { key: readability-identifier-naming.EnumConstantCase,        value: UPPER_CASE }
+
+  # --- fonctions et méthodes (publiques, privées, statiques : toutes en PascalCase, sans préfixe)
+  - { key: readability-identifier-naming.FunctionCase,            value: CamelCase }
+  - { key: readability-identifier-naming.MethodCase,              value: CamelCase }
+
+  # --- variables locales et paramètres : snake_case. Rien d'imposé sur les pointeurs.
+  - { key: readability-identifier-naming.VariableCase,            value: lower_case }
+  - { key: readability-identifier-naming.ParameterCase,           value: lower_case }
+
+  # --- membres de données
+  - { key: readability-identifier-naming.PublicMemberCase,        value: camelBack }
+  - { key: readability-identifier-naming.PublicMemberIgnoredRegexp,    value: '^p[A-Z][A-Za-z0-9]*$' }
+  - { key: readability-identifier-naming.PrivateMemberCase,       value: camelBack }
+  - { key: readability-identifier-naming.PrivateMemberPrefix,     value: m_ }
+  - { key: readability-identifier-naming.PrivateMemberIgnoredRegexp,   value: '^mp_[a-z][A-Za-z0-9]*$' }
+  - { key: readability-identifier-naming.ProtectedMemberCase,     value: camelBack }
+  - { key: readability-identifier-naming.ProtectedMemberPrefix,   value: m_ }
+  - { key: readability-identifier-naming.ProtectedMemberIgnoredRegexp, value: '^mp_[a-z][A-Za-z0-9]*$' }
+
+  # --- statiques de classe : PascalCase, sans préfixe m_
+  - { key: readability-identifier-naming.ClassMemberCase,         value: CamelCase }
+
+  # --- constantes : UPPER_SNAKE (le const l'emporte sur static et sur private)
+  - { key: readability-identifier-naming.ConstantMemberCase,      value: UPPER_CASE }
+  - { key: readability-identifier-naming.ClassConstantCase,       value: UPPER_CASE }
+  - { key: readability-identifier-naming.GlobalConstantCase,      value: UPPER_CASE }
+  - { key: readability-identifier-naming.StaticConstantCase,      value: UPPER_CASE }
+  - { key: readability-identifier-naming.ConstexprVariableCase,   value: UPPER_CASE }
+
+  # --- variables globales ou de fichier
+  - { key: readability-identifier-naming.GlobalVariableCase,      value: UPPER_CASE }

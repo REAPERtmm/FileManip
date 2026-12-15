@@ -4,17 +4,25 @@
 #include <string>
 #include <vector>
 
-#include "File/filestream.h"
+#include <file/file_stream.h>
 #include <sstream>
 
-namespace fm {
+namespace fm
+{
 
-    struct BitHelper {
-        template<typename T>
-        static T* PointerCast(void* ptr) { return static_cast<T*>(ptr); }
+    struct BitHelper
+    {
+        template <typename T>
+        static T* PointerCast(void* ptr)
+        {
+            return static_cast<T*>(ptr);
+        }
 
-        template<typename T>
-        static const T* PointerCast(const void* ptr) { return static_cast<const T*>(ptr); }
+        template <typename T>
+        static const T* PointerCast(const void* ptr)
+        {
+            return static_cast<const T*>(ptr);
+        }
 
         // count_trailing_zeros(0b11100000) = 5
         static uint8_t CountTrailingZeros(uint32_t mask);
@@ -45,22 +53,25 @@ namespace fm {
         [[deprecated]] static std::string ReadNextAsString(const uint8_t* data, uint64_t data_size, uint64_t start);
     };
 
-    enum class BitOrder {
+    enum class EBitOrder
+    {
         LSB_FIRST,
         MSB_FIRST
     };
 
-    enum class Endianess {
-        LITTLE_ENDIAN,
-        BIG_ENDIAN
+    enum class EEndianness
+    {
+        LITTLE,
+        BIG
     };
 
-    class BitReader {
-        const uint8_t* flux = nullptr;
-        uint64_t byte_pos = 0;
-        int64_t bit_pos = 0;
-    public:
+    class BitReader
+    {
+        const uint8_t* mp_flux = nullptr;
+        uint64_t m_bytePos     = 0;
+        int64_t m_bitPos       = 0;
 
+    public:
         void Reset(const uint8_t* data, uint8_t bit_shift = 0);
 
         [[nodiscard]] const uint8_t* Data() const;
@@ -77,53 +88,61 @@ namespace fm {
         uint8_t ReadBit();
         uint64_t ReadBitsLSB(uint8_t n);
         uint64_t ReadBitsMSB(uint8_t n);
-        std::string ReadAsString(BitOrder bit_order = BitOrder::LSB_FIRST);
+        std::string ReadAsString(EBitOrder bit_order = EBitOrder::LSB_FIRST);
 
-        template<typename T>
-        void Read(T& output, BitOrder bit_order = BitOrder::LSB_FIRST, Endianess endianess = Endianess::LITTLE_ENDIAN) {
+        template <typename T>
+        void Read(T& output, EBitOrder bit_order = EBitOrder::LSB_FIRST, EEndianness endianness = EEndianness::LITTLE)
+        {
             uint8_t* ptr = BitHelper::PointerCast<uint8_t>(&output);
 
             auto it = READ_ORDER_FUNCTIONS.find(bit_order);
             if (it == READ_ORDER_FUNCTIONS.end())
                 return;
 
-            for (uint64_t i_byte = 0; i_byte < sizeof(T); i_byte++) {
+            for (uint64_t i_byte = 0; i_byte < sizeof(T); i_byte++)
+            {
 
                 uint64_t index = 0;
-                if (endianess == Endianess::BIG_ENDIAN) index = sizeof(T) - i_byte - 1;
-                else index = i_byte;
+                if (endianness == EEndianness::BIG)
+                    index = sizeof(T) - i_byte - 1;
+                else
+                    index = i_byte;
 
                 ptr[index] = (this->*(it->second))(8);
             }
         }
 
-        template<typename T>
-        static void ReadAsBinary(const T& value, const char* before = "", char end_line = '\n') {
+        template <typename T>
+        static void ReadAsBinary(const T& value, const char* before = "", char end_line = '\n')
+        {
             constexpr uint64_t ITERATION_COUNT = sizeof(T) * 8;
             BitReader r;
             r.Reset(BitHelper::PointerCast<uint8_t>(&value));
             std::cout << before;
-            for (uint64_t i = 0; i < ITERATION_COUNT; ++i) {
-                if (i != 0 && i % 8 == 0) std::cout << " ";
+            for (uint64_t i = 0; i < ITERATION_COUNT; ++i)
+            {
+                if (i != 0 && i % 8 == 0)
+                    std::cout << " ";
                 std::cout << static_cast<uint16_t>(r.ReadBit());
             }
             std::cout << end_line;
         }
 
     private:
-        using BitReaderFunction = uint64_t (BitReader::*)(uint8_t bit_count);
-        const std::map<BitOrder, BitReaderFunction> READ_ORDER_FUNCTIONS = {
-            { BitOrder::LSB_FIRST,  &BitReader::ReadBitsLSB },
-            { BitOrder::MSB_FIRST,  &BitReader::ReadBitsMSB },
+        using BitReaderFunction                                           = uint64_t (BitReader::*)(uint8_t bit_count);
+        const std::map<EBitOrder, BitReaderFunction> READ_ORDER_FUNCTIONS = {
+            { EBitOrder::LSB_FIRST, &BitReader::ReadBitsLSB },
+            { EBitOrder::MSB_FIRST, &BitReader::ReadBitsMSB },
         };
     };
 
-    class BitWriter {
-        std::vector<uint8_t> flux;
-        int64_t bit_pos;
-        uint64_t byte_pos;
-    public:
+    class BitWriter
+    {
+        std::vector<uint8_t> m_flux;
+        int64_t m_bitPos;
+        uint64_t m_bytePos;
 
+    public:
         BitWriter();
 
         [[nodiscard]] const uint8_t* Data() const;
@@ -140,30 +159,34 @@ namespace fm {
         void WriteBitsMSB(uint64_t bits, uint8_t bit_count);
         void WriteBitsLSB(uint64_t bits, uint8_t bit_count);
 
-        template<typename T>
-        void Write(const T& input, BitOrder bit_order = BitOrder::LSB_FIRST, Endianess endianess = Endianess::LITTLE_ENDIAN) {
+        template <typename T>
+        void Write(const T& input, EBitOrder bit_order = EBitOrder::LSB_FIRST, EEndianness endianness = EEndianness::LITTLE)
+        {
             const uint8_t* ptr = BitHelper::PointerCast<uint8_t>(&input);
 
             auto it = WRITE_ORDER_FUNCTIONS.find(bit_order);
             if (it == WRITE_ORDER_FUNCTIONS.end())
                 return;
 
-            for (uint64_t i_byte = 0; i_byte < sizeof(T); i_byte++) {
+            for (uint64_t i_byte = 0; i_byte < sizeof(T); i_byte++)
+            {
 
                 uint64_t index = 0;
-                if (endianess == Endianess::BIG_ENDIAN) index = sizeof(T) - i_byte - 1;
-                else index = i_byte;
+                if (endianness == EEndianness::BIG)
+                    index = sizeof(T) - i_byte - 1;
+                else
+                    index = i_byte;
 
                 (this->*(it->second))(ptr[index], 8);
             }
         }
 
     private:
-        using BitWriterFunction = void (BitWriter::*)(uint64_t bits, uint8_t bit_count);
-        const std::map<BitOrder, BitWriterFunction> WRITE_ORDER_FUNCTIONS = {
-            { BitOrder::LSB_FIRST,  &BitWriter::WriteBitsLSB },
-            { BitOrder::MSB_FIRST,  &BitWriter::WriteBitsMSB },
+        using BitWriterFunction                                            = void (BitWriter::*)(uint64_t bits, uint8_t bit_count);
+        const std::map<EBitOrder, BitWriterFunction> WRITE_ORDER_FUNCTIONS = {
+            { EBitOrder::LSB_FIRST, &BitWriter::WriteBitsLSB },
+            { EBitOrder::MSB_FIRST, &BitWriter::WriteBitsMSB },
         };
     };
 
-} // fm
+} // namespace fm
