@@ -55,7 +55,7 @@ namespace fm
 #ifdef _WIN32 // MinGW et MSVC
         return _ftelli64(mp_file);
 #else
-        return = ftello(mp_file);
+        return ftello(mp_file);
 #endif
     }
 
