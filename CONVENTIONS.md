@@ -7,7 +7,7 @@ Une ligne contenant `// NOLINT` (ou suivant `// NOLINTNEXTLINE`) échappe aux co
 | Élément | Règle |
 |---|---|
 | Fichiers et dossiers de `src/` | `snake_case`, mots séparés (`file_stream.h`) ; extensions libres |
-| Headers | `src/include/<dossier>/x.h`, sources en miroir dans `src/<dossier>/` |
+| Headers | `include/<dossier>/x.h`, sources en miroir dans `src/<dossier>/` |
 | Garde | `#pragma once` en première ligne de code |
 | Includes | `#include <dossier/x.h>` partout, jamais de guillemets ni de `..` |
 

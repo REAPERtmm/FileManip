@@ -232,7 +232,7 @@ class Checker:
         named_kinds = type_kinds | {K.FUNCTION_DECL, K.CXX_METHOD, K.FUNCTION_TEMPLATE, K.FIELD_DECL,
                                    K.VAR_DECL, K.PARM_DECL, K.ENUM_CONSTANT_DECL}
         in_scope = {p.resolve() for p in files}
-        args = ["-x", "c++", "-std=c++20", f"-I{self.root / 'src' / 'include'}",
+        args = ["-x", "c++", "-std=c++20", f"-I{self.root / 'include'}",
                 "-Wno-pragma-once-outside-header", '-DRESOURCES_DIR="x"']
         index = cindex.Index.create()
         seen: set[tuple] = set()

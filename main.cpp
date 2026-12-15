@@ -3,8 +3,8 @@
 #include <raw/zlib_helper.h>
 #include <filesystem>
 
-#include "image/file_jpeg.h"
-#include "image/file_png.h"
+#include <image/file_jpeg.h>
+#include <image/file_png.h>
 
 int main(int argc, char* argv[])
 {
@@ -65,7 +65,7 @@ int main(int argc, char* argv[])
 
 
     fm::FileStream bmp_file;
-    bmp_file.Open("../resources/bmp/test6_rle4.bmp", fm::EFileMode::READ_AND_WRITE);
+    bmp_file.Open("../resources/bmp/test4.bmp", fm::EFileMode::READ_AND_WRITE);
     fm::FileData_BMP bmp_data;
     bmp_data.Init(&bmp_file);
     bmp_file.Close();

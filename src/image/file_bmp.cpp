@@ -480,18 +480,25 @@ namespace fm
         seeker = ExtractProfileICC(seeker);
 
         seeker = m_header.dataOffset;
-        if (UseRLE8())
-        {
-            ExtractPixelsRLE8(seeker);
+        if (m_header.IsInfoHeader()) {
+            if (UseRLE8())
+            {
+                ExtractPixelsRLE8(seeker);
+            }
+            else if (UseRLE4())
+            {
+                ExtractPixelsRLE4(seeker);
+            }
+            else
+            {
+                ExtractPixels(seeker);
+            }
         }
-        else if (UseRLE4())
-        {
-            ExtractPixelsRLE4(seeker);
-        }
-        else
-        {
+        else {
             ExtractPixels(seeker);
         }
+
+
 
         return false;
     }
