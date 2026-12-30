@@ -11,6 +11,7 @@ namespace fm
             writer.WriteBit(is_final);
             writer.WriteBitsLSB(static_cast<uint64_t>(type), 2);
         }
+
     } // namespace
 
     Encoder_DEFLATE::Encoder_DEFLATE(std::span<const uint8_t> input) : m_input(input)

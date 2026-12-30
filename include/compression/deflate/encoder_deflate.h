@@ -1,11 +1,11 @@
 #pragma once
 
-#include "compression/deflate/token_deflate.h"
 
 #include <cstdint>
 #include <span>
 
 #include <compression/deflate/table_deflate.h>
+#include <compression/deflate/token_deflate.h>
 #include <file/file_error.h>
 #include <helper/bit_helper.h>
 

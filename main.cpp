@@ -1,17 +1,21 @@
-#include "file/stream/file_buffer.h"
-#include "file/stream/file_stream.h"
+
+
 
 #include <filesystem>
 
+#include <file/stream/file_buffer.h>
+#include <file/stream/file_stream.h>
+
 #include <compression/zlib/decoder_zlib.h>
 #include <compression/zlib/encoder_zlib.h>
+
+#include <image/jpeg/file_jpeg.h>
 #include <image/bmp/file_bmp.h>
 #include <image/png/file_png.h>
-#include <image/jpeg/file_jpeg.h>
 
 int main(int argc, char* argv[])
 {
-    const std::string text = "abracadabrabra";
+    const std::string text = "Quand les chats sont pas là, les souris dance";
     const std::span data(fm::BitHelper::PointerCast<uint8_t>(text.data()), text.size());
 
     fm::BitWriter compressed;
