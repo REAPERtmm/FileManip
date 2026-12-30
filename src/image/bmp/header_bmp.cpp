@@ -107,13 +107,13 @@ namespace fm
 
         switch (headerSize)
         {
-            case 12:  // CORE
-            case 40:  // INFO v1 à v5
+            case 12: // CORE
+            case 40: // INFO v1 à v5
             case 52:
             case 56:
             case 108:
             case 124:
-            case 64:  // OS/2 v2
+            case 64: // OS/2 v2
                 break;
             default:
                 return HANDLE_ERROR(EFileError::NOT_SUPPORTED);

@@ -8,8 +8,8 @@ namespace fm
         if (header.InfoHeaderVersion() < 5)
             return;
 
-        const EColorSpaceType_BMP color_space   = header.infoHeader->infoV4.colorSpaceType;
-        uint64_t start                          = 14ull + header.infoHeader->infoV5.profileOffset;
+        const EColorSpaceType_BMP color_space = header.infoHeader->infoV4.colorSpaceType;
+        uint64_t start                        = 14ull + header.infoHeader->infoV5.profileOffset;
         if (color_space == EColorSpaceType_BMP::PROFILE_EMBEDDED)
         {
             uint64_t end_of_profile = start + header.infoHeader->infoV5.profileSize;
