@@ -14,11 +14,12 @@ namespace fm
         {
             huffmanTables.push_back({});
             HuffmanTable_JPEG& huffman_table = huffmanTables.back();
-            file.Read(&huffman_table, 17, start + 2 + readed);
+            file.Read(&huffman_table, 17, start + readed);
             huffman_table.numValues = 0;
             for (const uint8_t i : huffman_table.numHuffmanCode)
                 huffman_table.numValues += i;
             huffman_table.values.resize(huffman_table.numValues);
+            file.Read(huffman_table.values.data(), huffman_table.numValues, start + readed + 17);
             readed += 17 + huffman_table.numValues;
         }
         start += length;
@@ -34,16 +35,17 @@ namespace fm
         uint64_t readed = 2;
         while (readed < length)
         {
-            quantizationTables.push_back({});
-            QuantizationTable_JPEG& quantization_table = quantizationTables.back();
-            file.Read(&quantization_table, 1, start + 2 + readed);
-            uint8_t precision  = quantization_table.TablePrecision();
-            uint8_t table_size = 64 * (precision + 1);
+            QuantizationTable_JPEG& quantization_table = quantizationTables.emplace_back();
+            file.Read(&quantization_table, 1, start + readed);
+            uint8_t precision = quantization_table.TablePrecision() + 1;
+            if (precision != 1 && precision != 2)
+                return start + length;
+            uint8_t table_size = 64 * precision;
             for (uint8_t i = 0; i < 64; ++i)
             {
                 uint16_t value = 0;
-                file.Read(&value, precision, start + 2 + readed + 1 + i);
-                if (precision == 1)
+                file.Read(&value, precision, start + readed + i * precision + 1);
+                if (precision == 2)
                     value = BitHelper::InverseEndianness(&value);
                 quantization_table.values[i] = value;
             }

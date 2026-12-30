@@ -23,6 +23,13 @@ namespace fm
         mp_buffer    = nullptr;
         m_bufferSize = 0;
     }
+    FileBuffer::~FileBuffer()
+    {
+        if (IsOpen())
+        {
+            FileBuffer::Close();
+        }
+    }
 
     uint64_t FileBuffer::GetFileByteSize() const
     {
@@ -35,14 +42,14 @@ namespace fm
 
     EFileError FileBuffer::Open(const char* filepath, EFileMode mode)
     {
-        if (mp_file != nullptr)
+        if (IsOpen())
         {
             Close();
         }
 
         EFileError error = BaseFile::Open(filepath, mode);
         if (error != EFileError::OK)
-            return error;
+            return HANDLE_ERROR(error);
 
         ResizeBuffer(GetFileByteSize());
 
@@ -58,6 +65,7 @@ namespace fm
         if (error != EFileError::OK)
         {
             ClearBuffer();
+            Close();
             return HANDLE_ERROR(error);
         }
         return EFileError::OK;
@@ -65,12 +73,13 @@ namespace fm
 
     EFileError FileBuffer::Close()
     {
-        if (mp_file == nullptr)
+        if (IsOpen() == false)
         {
             return HANDLE_ERROR(EFileError::FILE_NOT_OPENED);
         }
+
         EFileError error = EFileError::OK;
-        if (m_mode != EFileMode::READ)
+        if (mp_buffer != nullptr && m_mode != EFileMode::READ)
         {
             error = Seek(0);
             if (error == EFileError::OK && fwrite(mp_buffer, 1, m_bufferSize, mp_file) != m_bufferSize)
@@ -79,11 +88,10 @@ namespace fm
             }
         }
 
-        delete[] mp_buffer;
-        mp_buffer    = nullptr;
-        m_bufferSize = 0;
+        ClearBuffer();
 
-        error = BaseFile::Close();
+        auto close_error = BaseFile::Close();
+        error            = error == EFileError::OK ? close_error : error;
         if (error != EFileError::OK)
         {
             return HANDLE_ERROR(error);
@@ -151,7 +159,11 @@ namespace fm
 
     EFileError FileBuffer::Create(const char* filepath, uint64_t byte_size)
     {
-        BaseFile::Open(filepath, EFileMode::CLEAR_AND_WRITE);
+        auto error = BaseFile::Open(filepath, EFileMode::CLEAR_AND_WRITE);
+        if (error != EFileError::OK)
+        {
+            return HANDLE_ERROR(error);
+        }
         m_bufferSize = byte_size;
         mp_buffer    = new uint8_t[m_bufferSize];
         return EFileError::OK;

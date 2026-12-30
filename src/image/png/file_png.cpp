@@ -2,7 +2,7 @@
 
 #include <utility>
 
-#include <compression/zlib_helper.h>
+#include <compression/zlib/decoder_zlib.h>
 #include <helper/text_helper.h>
 #include <image/png/chunk_png.h>
 
@@ -27,22 +27,21 @@ namespace fm
 
         EFileError ReadCommentZTXT(const std::vector<uint8_t>& data, std::vector<Comment>& output)
         {
-            // Plus petit flux ZLIB possible : 2 octets d'en-tête, 2 de données et 4 de checksum
-            constexpr uint64_t MIN_ZLIB_SIZE = 8;
+            // Évite qu'un petit fichier piégé ne remplisse la mémoire
+            constexpr uint64_t MAX_TEXT_SIZE = 8 * 1024 * 1024;
 
             // mot-clé, '\0', méthode de compression, texte compressé
             const std::string keyword = TextHelper::ReadNullTerminated(data.data(), data.size());
             const uint64_t text_start = keyword.size() + 2;
-            if (text_start + MIN_ZLIB_SIZE > data.size() || data[text_start - 1] != 0)
+            if (text_start > data.size() || data[text_start - 1] != 0)
                 return HANDLE_ERROR(EFileError::INVALID_FORMAT);
 
-            uint8_t* buffer            = nullptr;
-            const uint64_t buffer_size = Helper_ZLIB::DecompressZLIB(data.data() + text_start, data.size() - text_start, &buffer);
-            if (buffer == nullptr)
-                return HANDLE_ERROR(EFileError::INVALID_FORMAT);
+            std::vector<uint8_t> buffer;
+            const EFileError error = Decoder_ZLIB(std::span(data).subspan(text_start)).Decode(buffer, MAX_TEXT_SIZE);
+            if (error != EFileError::OK)
+                return error;
 
-            const std::string text(BitHelper::PointerCast<char>(buffer), buffer_size);
-            delete[] buffer;
+            const std::string text(buffer.begin(), buffer.end());
             output.emplace_back(TextHelper::ConvertLatin1ToUTF8(keyword), TextHelper::ConvertLatin1ToUTF8(text));
             return EFileError::OK;
         }

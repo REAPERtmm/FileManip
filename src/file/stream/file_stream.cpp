@@ -42,7 +42,11 @@ namespace fm
 
     EFileError FileStream::Create(const char* filepath, uint64_t byte_size)
     {
-        BaseFile::Open(filepath, EFileMode::CLEAR_AND_WRITE);
+        auto error = BaseFile::Open(filepath, EFileMode::CLEAR_AND_WRITE);
+        if (error != EFileError::OK)
+        {
+            return HANDLE_ERROR(error);
+        }
         return EFileError::OK;
     }
 } // namespace fm

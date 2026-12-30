@@ -25,7 +25,6 @@ namespace fm
         FileData& operator=(const FileData&) = delete;
 
         EFileError Init(BaseFile* file);
-        void Uninit();
 
         // nullptr si le format n'implémente pas l'interface demandée
         template <typename Interface>

@@ -3,34 +3,32 @@
 
 #include <filesystem>
 
-#include <compression/zlib_helper.h>
+#include <compression/zlib/decoder_zlib.h>
+#include <compression/zlib/encoder_zlib.h>
 #include <image/bmp/file_bmp.h>
 #include <image/png/file_png.h>
 #include <image/jpeg/file_jpeg.h>
 
 int main(int argc, char* argv[])
 {
-    const char* data      = "Quand le chat n'est pas la, les souris dancent.";
-    const uint64_t length = std::strlen(data);
+    const std::string text = "Quand le chat n'est pas la, les souris dancent.";
+    const std::span<const uint8_t> data(fm::BitHelper::PointerCast<uint8_t>(text.data()), text.size());
 
-    uint8_t* output;
-    uint64_t size = fm::Helper_ZLIB::CompressZLIB(fm::BitHelper::PointerCast<uint8_t>(data), length, &output);
-
-    if (size == 0)
+    std::vector<uint8_t> compressed;
+    if (fm::Encoder_ZLIB(data).Encode(compressed) != fm::EFileError::OK)
     {
         std::cerr << "Failed to compress DATA" << std::endl;
         return 1;
     }
-    std::cout << "DATA successfully compressed from " << length << " bytes to " << size << " bytes" << std::endl;
+    std::cout << "DATA successfully compressed from " << data.size() << " bytes to " << compressed.size() << " bytes" << std::endl;
 
-    uint8_t* buffer;
-    uint64_t buffer_size = fm::Helper_ZLIB::DecompressZLIB(output, size, &buffer);
-    if (buffer_size == 0)
+    std::vector<uint8_t> decompressed;
+    if (fm::Decoder_ZLIB(compressed).Decode(decompressed) != fm::EFileError::OK)
     {
         std::cerr << "Failed to decompress datas" << std::endl;
         return 1;
     }
-    std::cout.write(fm::BitHelper::PointerCast<const char>(buffer), static_cast<int64_t>(buffer_size));
+    std::cout.write(fm::BitHelper::PointerCast<const char>(decompressed.data()), static_cast<int64_t>(decompressed.size()));
 
     /*
     std::filesystem::path resource_dir{RESOURCES_DIR};

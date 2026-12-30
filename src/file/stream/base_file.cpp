@@ -1,7 +1,5 @@
 #include <file/stream/base_file.h>
 
-#include <any>
-
 namespace fm
 {
     static EFileError SafeOpenFile(const char* path, const char* mode, std::FILE** pp_file)
@@ -16,6 +14,10 @@ namespace fm
 
     EFileError BaseFile::Seek(uint64_t position, int origin) const
     {
+        if (IsOpen() == false)
+        {
+            return HANDLE_ERROR(EFileError::FILE_NOT_OPENED);
+        }
 #ifdef _WIN32 // MinGW et MSVC
         return static_cast<EFileError>(_fseeki64(mp_file, position, origin));
 #else
@@ -32,8 +34,19 @@ namespace fm
         }
     }
 
+    BaseFile::~BaseFile()
+    {
+        if (IsOpen())
+            BaseFile::Close();
+    }
+
     EFileError BaseFile::Open(const char* filepath, EFileMode mode)
     {
+        if (IsOpen())
+        {
+            Close();
+        }
+
         mp_filepath = filepath;
         m_mode      = mode;
 
@@ -47,6 +60,9 @@ namespace fm
 
     EFileError BaseFile::Close()
     {
+        if (IsOpen() == false)
+            return HANDLE_ERROR(EFileError::FILE_NOT_OPENED);
+
         EFileError error = static_cast<EFileError>(fclose(mp_file));
         mp_file          = nullptr;
         if (error != EFileError::OK)
@@ -59,6 +75,11 @@ namespace fm
     uint64_t BaseFile::GetFileByteSize() const
     {
         EFileError error = Seek(0, SEEK_END);
+        if (error != EFileError::OK)
+        {
+            error = HANDLE_ERROR(error);
+            return 0;
+        }
 #ifdef _WIN32 // MinGW et MSVC
         return _ftelli64(mp_file);
 #else

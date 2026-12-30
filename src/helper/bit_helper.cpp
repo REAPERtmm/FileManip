@@ -1,5 +1,7 @@
 #include <helper/bit_helper.h>
 
+#include <algorithm>
+
 
 namespace fm
 {
@@ -134,11 +136,29 @@ namespace fm
         return r;
     }
 
-    void BitReader::Reset(const uint8_t* data, uint8_t bit_shift)
+    void BitReader::Reset(std::span<const uint8_t> data, uint8_t bit_shift)
     {
-        mp_flux   = data;
-        m_bytePos = 0;
-        m_bitPos  = bit_shift;
+        m_flux       = data;
+        m_bytePos    = 0;
+        m_bitPos     = bit_shift;
+        m_overflowed = false;
+    }
+
+    bool BitReader::HasOverflowed() const
+    {
+        return m_overflowed;
+    }
+
+    std::span<const uint8_t> BitReader::ReadBytes(uint64_t count)
+    {
+        if (m_bytePos > m_flux.size() || count > m_flux.size() - m_bytePos)
+        {
+            m_overflowed = true;
+            return {};
+        }
+        const std::span<const uint8_t> bytes = m_flux.subspan(m_bytePos, count);
+        m_bytePos += count;
+        return bytes;
     }
 
     void BitReader::AlignToByte()
@@ -235,14 +255,19 @@ namespace fm
 
     uint8_t BitReader::ReadBit()
     {
-        uint8_t bit = (mp_flux[m_bytePos] >> m_bitPos) & 1;
+        if (m_bytePos >= m_flux.size())
+        {
+            m_overflowed = true;
+            return 0;
+        }
+        uint8_t bit = (m_flux[m_bytePos] >> m_bitPos) & 1;
         AdvanceBits(1);
         return bit;
     }
 
     const uint8_t* BitReader::Data() const
     {
-        return mp_flux + m_bytePos;
+        return m_flux.data() + std::min<uint64_t>(m_bytePos, m_flux.size());
     }
 
     uint8_t BitReader::GetCurrentBitCount() const

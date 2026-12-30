@@ -11,14 +11,14 @@ namespace fm
     enum class EFileMode : uint32_t
     {
         READ,
-        WRITE,
+        REWRITE,
         READ_AND_WRITE,
         CLEAR_AND_WRITE,
     };
 
     inline const std::map<EFileMode, const char*> MODE = {
         { EFileMode::READ, "rb" },
-        { EFileMode::WRITE, "ab" },
+        { EFileMode::REWRITE, "wb" },
         { EFileMode::READ_AND_WRITE, "rb+" },
         { EFileMode::CLEAR_AND_WRITE, "wb+" },
     };
@@ -37,7 +37,7 @@ namespace fm
 
         BaseFile(const char* filepath, EFileMode mode);
 
-        virtual ~BaseFile() = default;
+        virtual ~BaseFile();
 
         [[nodiscard]] bool IsOpen() const { return mp_file != nullptr; }
 

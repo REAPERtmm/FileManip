@@ -212,7 +212,10 @@ namespace fm
             case 0:
             case 3:
             case 6:
-                return EFileError::OK;
+                if (headerSize == 64) // OS/2 : 3 = Huffman, pas des masques
+                    return HANDLE_ERROR(EFileError::NOT_SUPPORTED);
+                // des masques n'ont de sens qu'en 16 ou 32 bits
+                return (GetBitsPerPixel() == 16 || GetBitsPerPixel() == 32) ? EFileError::OK : HANDLE_ERROR(EFileError::INVALID_FORMAT);
             case 1:
                 return UseRLE8() ? EFileError::OK : HANDLE_ERROR(EFileError::INVALID_FORMAT);
             case 2:

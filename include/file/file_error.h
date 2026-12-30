@@ -7,8 +7,9 @@
 namespace fm
 {
     // Les codes propres à la lib commencent à 1000 pour ne jamais chevaucher ceux de errno.
-    enum class EFileError : uint32_t
+    enum class EFileError : int32_t
     {
+        UNKNOWN_ERROR = -1,
         OK            = 0,
         GENERAL_ERROR = 1,
         INVALID_ARG   = EINVAL,
@@ -28,6 +29,7 @@ namespace fm
     };
 
     inline const std::map<EFileError, const char*> ERROR_MSG = {
+        { EFileError::UNKNOWN_ERROR, "Unknown error code ?.." },
         { EFileError::OK, "OK" },
         { EFileError::GENERAL_ERROR, "Unknown source of error..." },
         { EFileError::INVALID_ARG, "Arguments passed in function were invalid !" },
@@ -47,5 +49,10 @@ namespace fm
 
     EFileError HandleError(EFileError error, int line, const char* file);
 
+#ifdef NDEBUG
+#define HANDLE_ERROR(error) ((void)0, (error))
+#else
 #define HANDLE_ERROR(error) HandleError(error, __LINE__, __FILE_NAME__)
+#endif
+
 } // namespace fm

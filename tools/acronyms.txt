@@ -12,6 +12,7 @@ BMP
 PNG
 JPEG
 ZLIB
+DEFLATE
 
 # Couleurs
 RGB

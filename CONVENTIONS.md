@@ -18,7 +18,7 @@ Une ligne contenant `// NOLINT` (ou suivant `// NOLINTNEXTLINE`) échappe aux co
 | `file/data/`   | `FileData` et les interfaces, un fichier par interface           |
 | `image/`       | `ImageData` (un dossier par type de fichier)                     |
 | `image/<fmt>/` | Un sous-dossier par format (`bmp`, `png`, `jpeg`)                |
-| `compression/` | Compression et décompression                                     |
+| `compression/` | `huffman/`, `deflate/`, `zlib/` : une couche par dossier          |
 | `helper/`      | Outils génériques (bits, checksum, couleurs, texte)              |
 
 Dans `<type>/<format>/` : `file_x.h` (le `FileData`), `header_x.h` (en-tête du fichier), `meta_x.h` (informations sans

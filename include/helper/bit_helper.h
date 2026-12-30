@@ -4,6 +4,7 @@
 #include <cstring>
 #include <iostream>
 #include <map>
+#include <span>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -70,14 +71,20 @@ namespace fm
         BIG
     };
 
+    // Lire après la fin des données est sans danger : les bits manquants valent 0 et HasOverflowed() devient true.
     class BitReader
     {
-        const uint8_t* mp_flux = nullptr;
-        uint64_t m_bytePos     = 0;
-        int64_t m_bitPos       = 0;
+        std::span<const uint8_t> m_flux;
+        uint64_t m_bytePos = 0;
+        int64_t m_bitPos   = 0;
+        bool m_overflowed  = false;
 
     public:
-        void Reset(const uint8_t* data, uint8_t bit_shift = 0);
+        // Les données ne sont pas copiées : elles doivent rester valides pendant la lecture
+        void Reset(std::span<const uint8_t> data, uint8_t bit_shift = 0);
+
+        // true si une lecture a dépassé la fin des données depuis le dernier Reset()
+        [[nodiscard]] bool HasOverflowed() const;
 
         [[nodiscard]] const uint8_t* Data() const;
 
@@ -100,6 +107,10 @@ namespace fm
         uint64_t ReadBitsLSB(uint8_t n);
 
         uint64_t ReadBitsMSB(uint8_t n);
+
+        // Donne accès à count octets sans les copier, à partir de l'octet courant (voir AlignToByte).
+        // Vide si les données n'en contiennent pas assez.
+        std::span<const uint8_t> ReadBytes(uint64_t count);
 
         std::string ReadAsString(EBitOrder bit_order = EBitOrder::LSB_FIRST);
 
@@ -129,7 +140,7 @@ namespace fm
         {
             constexpr uint64_t ITERATION_COUNT = sizeof(T) * 8;
             BitReader r;
-            r.Reset(BitHelper::PointerCast<uint8_t>(&value));
+            r.Reset({ BitHelper::PointerCast<uint8_t>(&value), sizeof(T) });
             std::cout << before;
             for (uint64_t i = 0; i < ITERATION_COUNT; ++i)
             {

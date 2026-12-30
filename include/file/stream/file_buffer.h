@@ -14,6 +14,14 @@ namespace fm
         void ClearBuffer();
 
     public:
+        FileBuffer() = default;
+
+        ~FileBuffer() override;
+
+        FileBuffer(const FileBuffer& file) = delete;
+
+        FileBuffer& operator=(const FileBuffer& file) = delete;
+
         [[nodiscard]] uint8_t* Data() const { return mp_buffer; }
 
         [[nodiscard]] uint64_t GetFileByteSize() const override;
