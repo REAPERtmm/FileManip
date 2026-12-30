@@ -1,10 +1,12 @@
+#include "file/stream/file_buffer.h"
+#include "file/stream/file_stream.h"
+
 #include <filesystem>
 
-#include <raw/zlib_helper.h>
-#include <filesystem>
-
-#include <image/file_jpeg.h>
-#include <image/file_png.h>
+#include <compression/zlib_helper.h>
+#include <image/bmp/file_bmp.h>
+#include <image/png/file_png.h>
+#include <image/jpeg/file_jpeg.h>
 
 int main(int argc, char* argv[])
 {
@@ -46,7 +48,6 @@ int main(int argc, char* argv[])
         return 1;
     }
     */
-
 
     std::cout << "\n\n"
               << "Processing PNG" << std::endl;

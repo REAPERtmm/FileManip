@@ -12,12 +12,25 @@ Une ligne contenant `// NOLINT` (ou suivant `// NOLINTNEXTLINE`) échappe aux co
 | Garde                          | `#pragma once` en première ligne de code                          |
 | Includes                       | `#include <dossier/x.h>` partout, jamais de guillemets ni de `..` |
 
+| Dossier        | Contenu                                                          |
+|----------------|------------------------------------------------------------------|
+| `file/stream/` | Accès au fichier : `BaseFile`, `FileStream`, `FileBuffer`        |
+| `file/data/`   | `FileData` et les interfaces, un fichier par interface           |
+| `image/`       | `ImageData` (un dossier par type de fichier)                     |
+| `image/<fmt>/` | Un sous-dossier par format (`bmp`, `png`, `jpeg`)                |
+| `compression/` | Compression et décompression                                     |
+| `helper/`      | Outils génériques (bits, checksum, couleurs, texte)              |
+
+Dans `<type>/<format>/` : `file_x.h` (le `FileData`), `header_x.h` (en-tête du fichier), `meta_x.h` (informations sans
+effet sur le contenu), puis un fichier par autre famille de structs ou étape de décodage (`chunk_png.h`, `decoder_bmp.h`).
+
 ## Identifiants
 
 | Élément                                                     | Règle                                           | Exemple                            |
 |-------------------------------------------------------------|-------------------------------------------------|------------------------------------|
 | Namespace                                                   | `lower_case`, unique                            | `fm`                               |
 | class, struct, union, alias                                 | `PascalCase` ; au plus un suffixe `_ACRONYME`   | `FileData_BMP`, `ChunkExtractFunc` |
+| Interface (classe abstraite sans donnée)                    | préfixe `I` + `PascalCase`                      | `IImageFile`                       |
 | enum                                                        | préfixe `E` + `PascalCase` (+ suffixe)          | `EChunkType_PNG`                   |
 | Valeurs d'enum                                              | `UPPER_SNAKE`                                   | `TRNS`, `GRAY_ALPHA`               |
 | Paramètres de template                                      | `PascalCase`                                    | `T`, `Header`                      |
