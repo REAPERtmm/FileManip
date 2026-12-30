@@ -1,7 +1,5 @@
 #include <image/png/chunk_png.h>
 
-#include <cstring>
-
 #include <helper/bit_helper.h>
 #include <helper/checksum_helper.h>
 
@@ -16,8 +14,11 @@ namespace fm
             return error;
         seeker += sizeof(chunk_header);
 
-        const uint32_t data_size = BitHelper::ReadBigEndian32(chunk_header);
-        std::memcpy(&type, chunk_header + 4, sizeof(type));
+        uint32_t data_size = 0;
+        BitReader reader;
+        reader.Reset(chunk_header);
+        reader.Read(data_size, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(type);
 
         uint8_t chunk_crc[4];
         if (seeker + data_size + sizeof(chunk_crc) > file.GetFileByteSize())
@@ -36,7 +37,8 @@ namespace fm
         if (error != EFileError::OK)
             return error;
         seeker += sizeof(chunk_crc);
-        crc = BitHelper::ReadBigEndian32(chunk_crc);
+        reader.Reset(chunk_crc);
+        reader.Read(crc, EBitOrder::LSB_FIRST, EEndianness::BIG);
         return EFileError::OK;
     }
 
@@ -61,17 +63,19 @@ namespace fm
 
     bool Chunk_TRNS::Read(const uint8_t* data, uint32_t data_size, EColorType_PNG color_type)
     {
+        BitReader reader;
+        reader.Reset({ data, data_size });
         switch (color_type)
         {
             case EColorType_PNG::GRAYSCALE:
                 if (data_size != 2)
                     return false;
-                value = BitHelper::ReadBigEndian16(data);
+                reader.Read(value.emplace<uint16_t>(), EBitOrder::LSB_FIRST, EEndianness::BIG);
                 return true;
             case EColorType_PNG::TRUE_COLOR:
                 if (data_size != 6)
                     return false;
-                value = ColorRGB16u{ BitHelper::ReadBigEndian16(data), BitHelper::ReadBigEndian16(data + 2), BitHelper::ReadBigEndian16(data + 4) };
+                reader.ReadSpan(&value.emplace<ColorRGB16u>(), 3, sizeof(uint16_t), EBitOrder::LSB_FIRST, EEndianness::BIG);
                 return true;
             case EColorType_PNG::INDEXED:
                 value = std::vector<uint8_t>(data, data + data_size);

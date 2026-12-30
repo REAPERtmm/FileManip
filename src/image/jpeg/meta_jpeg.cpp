@@ -1,13 +1,12 @@
 #include <image/jpeg/meta_jpeg.h>
 
-#include <helper/bit_helper.h>
+#include <image/jpeg/header_jpeg.h>
 
 namespace fm
 {
     uint64_t Segment_APP::Read(BaseFile& file, uint64_t start)
     {
-        file.Read(&length, 2, start);
-        length = BitHelper::InverseEndianness(&length);
+        length = ReadSegmentLength(file, start);
         start += 2;
 
         if (length > 2)

@@ -3,7 +3,6 @@
 #include <iostream>
 #include <utility>
 
-#include <helper/bit_helper.h>
 #include <helper/text_helper.h>
 #include <image/jpeg/segment_jpeg.h>
 
@@ -17,9 +16,7 @@ namespace fm
 
         uint64_t ReadComment(BaseFile& file, uint64_t start, std::vector<Comment>& output)
         {
-            uint16_t length = 0;
-            file.Read(&length, 2, start);
-            length = BitHelper::InverseEndianness(&length);
+            const uint16_t length = ReadSegmentLength(file, start);
             start += 2;
             if (length < 2)
                 return start;

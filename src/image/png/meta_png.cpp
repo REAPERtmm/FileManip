@@ -26,7 +26,9 @@ namespace fm
     {
         if (data_size != 4)
             return false;
-        gamma = BitHelper::ReadBigEndian32(data);
+        BitReader reader;
+        reader.Reset({ data, data_size });
+        reader.Read(gamma, EBitOrder::LSB_FIRST, EEndianness::BIG);
         return true;
     }
 
@@ -34,14 +36,16 @@ namespace fm
     {
         if (data_size != 32)
             return false;
-        whitePointX = BitHelper::ReadBigEndian32(data);
-        whitePointY = BitHelper::ReadBigEndian32(data + 4);
-        redPointX   = BitHelper::ReadBigEndian32(data + 8);
-        redPointY   = BitHelper::ReadBigEndian32(data + 12);
-        greenPointX = BitHelper::ReadBigEndian32(data + 16);
-        greenPointY = BitHelper::ReadBigEndian32(data + 20);
-        bluePointX  = BitHelper::ReadBigEndian32(data + 24);
-        bluePointY  = BitHelper::ReadBigEndian32(data + 28);
+        BitReader reader;
+        reader.Reset({ data, data_size });
+        reader.Read(whitePointX, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(whitePointY, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(redPointX, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(redPointY, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(greenPointX, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(greenPointY, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(bluePointX, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(bluePointY, EBitOrder::LSB_FIRST, EEndianness::BIG);
         return true;
     }
 
@@ -67,19 +71,21 @@ namespace fm
 
     bool Chunk_BKGD::Read(const uint8_t* data, uint32_t data_size, EColorType_PNG color_type)
     {
+        BitReader reader;
+        reader.Reset({ data, data_size });
         switch (color_type)
         {
             case EColorType_PNG::GRAYSCALE:
             case EColorType_PNG::GRAYSCALE_ALPHA:
                 if (data_size != 2)
                     return false;
-                value = BitHelper::ReadBigEndian16(data);
+                reader.Read(value.emplace<uint16_t>(), EBitOrder::LSB_FIRST, EEndianness::BIG);
                 return true;
             case EColorType_PNG::TRUE_COLOR:
             case EColorType_PNG::TRUE_COLOR_ALPHA:
                 if (data_size != 6)
                     return false;
-                value = ColorRGB16u{ BitHelper::ReadBigEndian16(data), BitHelper::ReadBigEndian16(data + 2), BitHelper::ReadBigEndian16(data + 4) };
+                reader.ReadSpan(&value.emplace<ColorRGB16u>(), 3, sizeof(uint16_t), EBitOrder::LSB_FIRST, EEndianness::BIG);
                 return true;
             case EColorType_PNG::INDEXED:
                 if (data_size != 1)
@@ -95,9 +101,11 @@ namespace fm
     {
         if (data_size != 9)
             return false;
-        pixelPerUnitX = BitHelper::ReadBigEndian32(data);
-        pixelPerUnitY = BitHelper::ReadBigEndian32(data + 4);
-        unit          = static_cast<EPhysicalUnit_PNG>(data[8]);
+        BitReader reader;
+        reader.Reset({ data, data_size });
+        reader.Read(pixelPerUnitX, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(pixelPerUnitY, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(unit);
         return true;
     }
 
@@ -139,19 +147,28 @@ namespace fm
         if (sampleDepth != 8 && sampleDepth != 16)
             return false;
 
-        const uint8_t* entry        = data + name_size + 1;
         const uint64_t entry_size   = sampleDepth == 8 ? 6 : 10;
         const uint64_t entries_size = data_size - name_size - 1;
         if (entries_size % entry_size != 0)
             return false;
 
-        entries.reserve(entries_size / entry_size);
-        for (uint64_t i = 0; i < entries_size; i += entry_size, entry += entry_size)
+        BitReader reader;
+        reader.Reset({ data + name_size + 1, entries_size });
+        entries.resize(entries_size / entry_size);
+        for (PaletteEntry_SPLT& entry : entries)
         {
             if (sampleDepth == 8)
-                entries.push_back({ { entry[0], entry[1], entry[2], entry[3] }, BitHelper::ReadBigEndian16(entry + 4) });
+            {
+                entry.color.r = reader.ReadBitsLSB(8);
+                entry.color.g = reader.ReadBitsLSB(8);
+                entry.color.b = reader.ReadBitsLSB(8);
+                entry.color.a = reader.ReadBitsLSB(8);
+            }
             else
-                entries.push_back({ { BitHelper::ReadBigEndian16(entry), BitHelper::ReadBigEndian16(entry + 2), BitHelper::ReadBigEndian16(entry + 4), BitHelper::ReadBigEndian16(entry + 6) }, BitHelper::ReadBigEndian16(entry + 8) });
+            {
+                reader.ReadSpan(&entry.color, 4, sizeof(uint16_t), EBitOrder::LSB_FIRST, EEndianness::BIG);
+            }
+            reader.Read(entry.frequency, EBitOrder::LSB_FIRST, EEndianness::BIG);
         }
         return true;
     }
@@ -160,9 +177,10 @@ namespace fm
     {
         if (data_size % 2 != 0)
             return false;
-        frequencies.reserve(data_size / 2);
-        for (uint32_t i = 0; i < data_size; i += 2)
-            frequencies.push_back(BitHelper::ReadBigEndian16(data + i));
+        BitReader reader;
+        reader.Reset({ data, data_size });
+        frequencies.resize(data_size / 2);
+        reader.ReadSpan(frequencies.data(), frequencies.size(), sizeof(uint16_t), EBitOrder::LSB_FIRST, EEndianness::BIG);
         return true;
     }
 
@@ -170,12 +188,14 @@ namespace fm
     {
         if (data_size != 7)
             return false;
-        year   = BitHelper::ReadBigEndian16(data);
-        month  = data[2];
-        day    = data[3];
-        hour   = data[4];
-        minute = data[5];
-        second = data[6];
+        BitReader reader;
+        reader.Reset({ data, data_size });
+        reader.Read(year, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(month);
+        reader.Read(day);
+        reader.Read(hour);
+        reader.Read(minute);
+        reader.Read(second);
         return true;
     }
 

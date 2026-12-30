@@ -1,5 +1,7 @@
 #include <compression/zlib/header_zlib.h>
 
+#include <helper/bit_helper.h>
+
 namespace fm
 {
     EFileError Header_ZLIB::Read(std::span<const uint8_t> input)
@@ -8,7 +10,11 @@ namespace fm
             return HANDLE_ERROR(EFileError::READ_ERROR);
 
         // Les deux octets, lus comme un nombre, forment toujours un multiple de 31
-        if ((input[0] * 256 + input[1]) % 31 != 0)
+        uint16_t control = 0;
+        BitReader reader;
+        reader.Reset(input);
+        reader.Read(control, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        if (control % 31 != 0)
             return HANDLE_ERROR(EFileError::INVALID_FORMAT);
 
         windowSizeId  = input[0] >> 4;

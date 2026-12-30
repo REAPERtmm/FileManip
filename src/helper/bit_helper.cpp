@@ -80,16 +80,6 @@ namespace fm
         }
     }
 
-    uint16_t BitHelper::ReadBigEndian16(const uint8_t* data)
-    {
-        return static_cast<uint16_t>(data[0] << 8 | data[1]);
-    }
-
-    uint32_t BitHelper::ReadBigEndian32(const uint8_t* data)
-    {
-        return static_cast<uint32_t>(ReadBigEndian16(data)) << 16 | ReadBigEndian16(data + 2);
-    }
-
     char BitHelper::ReadAsChar(uint8_t v)
     {
         return *PointerCast<char>(&v);
@@ -139,6 +129,13 @@ namespace fm
     void BitReader::Reset(std::span<const uint8_t> data, uint8_t bit_shift)
     {
         m_flux       = data;
+        m_bytePos    = 0;
+        m_bitPos     = bit_shift;
+        m_overflowed = false;
+    }
+    void BitReader::Reset(const uint8_t* data, uint64_t data_size, uint8_t bit_shift)
+    {
+        m_flux       = std::span(data, data_size);
         m_bytePos    = 0;
         m_bitPos     = bit_shift;
         m_overflowed = false;
@@ -251,6 +248,30 @@ namespace fm
             stream << c;
         }
         return stream.str();
+    }
+    void BitReader::ReadSpan(void* output, uint64_t output_size, uint64_t element_size, EBitOrder bit_order, EEndianness endianness)
+    {
+        uint8_t* ptr = BitHelper::PointerCast<uint8_t>(output);
+
+        auto it = READ_ORDER_FUNCTIONS.find(bit_order);
+        if (it == READ_ORDER_FUNCTIONS.end())
+            return;
+        auto read_function = it->second;
+
+        for (uint64_t i_element = 0; i_element < output_size; ++i_element)
+        {
+            uint64_t i = i_element * element_size;
+            for (uint64_t i_byte = 0; i_byte < element_size; i_byte++)
+            {
+                uint64_t index = 0;
+                if (endianness == EEndianness::BIG)
+                    index = element_size - i_byte - 1;
+                else
+                    index = i_byte;
+
+                ptr[i + index] = (this->*read_function)(8);
+            }
+        }
     }
 
     uint8_t BitReader::ReadBit()
@@ -385,6 +406,30 @@ namespace fm
         {
             uint8_t bit = bits >> i & 1;
             WriteBit(bit);
+        }
+    }
+    void BitWriter::WriteSpan(const void* span, uint64_t span_size, uint64_t element_size, EBitOrder bit_order, EEndianness endianness)
+    {
+        const uint8_t* ptr = BitHelper::PointerCast<uint8_t>(span);
+
+        auto it = WRITE_ORDER_FUNCTIONS.find(bit_order);
+        if (it == WRITE_ORDER_FUNCTIONS.end())
+            return;
+        auto write_function = it->second;
+
+        for (uint64_t i_element = 0; i_element < span_size; i_element++)
+        {
+            uint64_t i = i_element * element_size;
+            for (uint64_t i_byte = 0; i_byte < element_size; i_byte++)
+            {
+                uint64_t index = 0;
+                if (endianness == EEndianness::BIG)
+                    index = element_size - i_byte - 1;
+                else
+                    index = i_byte;
+
+                (this->*write_function)(ptr[i + index], 8);
+            }
         }
     }
 } // namespace fm

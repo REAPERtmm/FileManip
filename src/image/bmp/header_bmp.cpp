@@ -88,7 +88,13 @@ namespace fm
         EFileError error = file.Read(static_cast<Preamble_BMP*>(this), sizeof(Preamble_BMP), seeker);
         if (error != EFileError::OK)
             return error;
-        signature = static_cast<ESignature_BMP>(BitHelper::InverseEndianness(BitHelper::PointerCast<uint16_t>(&signature)));
+
+        // Seul champ big endian du format
+        ESignature_BMP file_signature{};
+        BitReader reader;
+        reader.Reset({ BitHelper::PointerCast<uint8_t>(&signature), sizeof(signature) });
+        reader.Read(file_signature, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        signature = file_signature;
         seeker += sizeof(Preamble_BMP);
 
         switch (signature)

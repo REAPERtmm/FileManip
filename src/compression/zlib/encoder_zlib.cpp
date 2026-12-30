@@ -22,13 +22,14 @@ namespace fm
         const auto header       = Header_ZLIB{}.Write();
         const uint32_t checksum = ChecksumHelper::Adler32(m_input.data(), m_input.size());
 
-        output.reserve(header.size() + compressed.size() + sizeof(checksum));
-        output.insert(output.end(), header.begin(), header.end());
-        output.insert(output.end(), compressed.begin(), compressed.end());
-        for (int shift = 24; shift >= 0; shift -= 8) // big endian
-        {
-            output.push_back(static_cast<uint8_t>(checksum >> shift));
-        }
+        BitWriter writer{};
+        writer.WriteSpan(header.data(), header.size());
+        writer.WriteSpan(compressed.data(), compressed.size());
+        writer.Write(checksum, EBitOrder::LSB_FIRST, EEndianness::BIG);
+
+        output.resize(writer.BytesWritten());
+        memcpy(output.data(), writer.Data(), writer.BytesWritten());
+
         return EFileError::OK;
     }
 } // namespace fm

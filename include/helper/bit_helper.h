@@ -47,11 +47,6 @@ namespace fm
 
         static void InverseEndianness(uint8_t* data, uint8_t size);
 
-        // Lisent une valeur big endian, sans contrainte d'alignement
-        static uint16_t ReadBigEndian16(const uint8_t* data);
-
-        static uint32_t ReadBigEndian32(const uint8_t* data);
-
         static char ReadAsChar(uint8_t v);
 
         [[deprecated]] static std::string ReadNextAsString(BaseFile& file, uint64_t start);
@@ -82,6 +77,8 @@ namespace fm
     public:
         // Les données ne sont pas copiées : elles doivent rester valides pendant la lecture
         void Reset(std::span<const uint8_t> data, uint8_t bit_shift = 0);
+
+        void Reset(const uint8_t* data, uint64_t data_size, uint8_t bit_shift = 0);
 
         // true si une lecture a dépassé la fin des données depuis le dernier Reset()
         [[nodiscard]] bool HasOverflowed() const;
@@ -117,30 +114,17 @@ namespace fm
         template <typename T>
         void Read(T& output, EBitOrder bit_order = EBitOrder::LSB_FIRST, EEndianness endianness = EEndianness::LITTLE)
         {
-            uint8_t* ptr = BitHelper::PointerCast<uint8_t>(&output);
-
-            auto it = READ_ORDER_FUNCTIONS.find(bit_order);
-            if (it == READ_ORDER_FUNCTIONS.end())
-                return;
-
-            for (uint64_t i_byte = 0; i_byte < sizeof(T); i_byte++)
-            {
-                uint64_t index = 0;
-                if (endianness == EEndianness::BIG)
-                    index = sizeof(T) - i_byte - 1;
-                else
-                    index = i_byte;
-
-                ptr[index] = (this->*(it->second))(8);
-            }
+            ReadSpan(&output, 1, sizeof(T), bit_order, endianness);
         }
 
+        void ReadSpan(void* output, uint64_t output_size, uint64_t element_size = 1, EBitOrder bit_order = EBitOrder::LSB_FIRST, EEndianness endianness = EEndianness::LITTLE);
+
         template <typename T>
-        static void ReadAsBinary(const T& value, const char* before = "", char end_line = '\n')
+        static void PrintAsBinary(const T& value, const char* before = "", char end_line = '\n')
         {
             constexpr uint64_t ITERATION_COUNT = sizeof(T) * 8;
             BitReader r;
-            r.Reset({ BitHelper::PointerCast<uint8_t>(&value), sizeof(T) });
+            r.Reset(BitHelper::PointerCast<uint8_t>(&value), sizeof(T));
             std::cout << before;
             for (uint64_t i = 0; i < ITERATION_COUNT; ++i)
             {
@@ -194,23 +178,10 @@ namespace fm
         void Write(const T& input, EBitOrder bit_order = EBitOrder::LSB_FIRST,
                    EEndianness endianness = EEndianness::LITTLE)
         {
-            const uint8_t* ptr = BitHelper::PointerCast<uint8_t>(&input);
-
-            auto it = WRITE_ORDER_FUNCTIONS.find(bit_order);
-            if (it == WRITE_ORDER_FUNCTIONS.end())
-                return;
-
-            for (uint64_t i_byte = 0; i_byte < sizeof(T); i_byte++)
-            {
-                uint64_t index = 0;
-                if (endianness == EEndianness::BIG)
-                    index = sizeof(T) - i_byte - 1;
-                else
-                    index = i_byte;
-
-                (this->*(it->second))(ptr[index], 8);
-            }
+            WriteSpan(&input, 1, sizeof(T), bit_order, endianness);
         }
+
+        void WriteSpan(const void* span, uint64_t span_size, uint64_t element_size = 1, EBitOrder bit_order = EBitOrder::LSB_FIRST, EEndianness endianness = EEndianness::LITTLE);
 
     private:
         using BitWriterFunction                                            = void (BitWriter::*)(uint64_t bits, uint8_t bit_count);

@@ -25,8 +25,6 @@ namespace fm
         DIFFERENTIAL_LOSSLESS_ARITHMETIC    = 0xCF,
     };
 
-#pragma pack(push, 1)
-
     struct Component_SOF
     {
         uint8_t componentId         = 0;
@@ -34,21 +32,17 @@ namespace fm
         uint8_t quantizationTableId = 0;
     };
 
-    // Partie fixe du segment, lue d'un bloc
-    struct SegmentInfo_SOF
+    // Taille d'un segment : 2 octets big endian, eux-mêmes compris dans la taille
+    uint16_t ReadSegmentLength(BaseFile& file, uint64_t start);
+
+    // Le Read() de chaque segment renvoie la position du segment suivant
+    struct Segment_SOF
     {
         uint16_t length      = 0;
         uint8_t precision    = 0;
         uint16_t height      = 0;
         uint16_t width       = 0;
         uint8_t numComponent = 0;
-    };
-
-#pragma pack(pop)
-
-    // Le Read() de chaque segment renvoie la position du segment suivant
-    struct Segment_SOF : SegmentInfo_SOF
-    {
         std::vector<Component_SOF> components;
         EModeDCT_JPEG modeDCT = EModeDCT_JPEG::UNKNOWN;
 

@@ -9,13 +9,15 @@ namespace fm
         if (data_size != 13)
             return false;
 
-        width        = BitHelper::ReadBigEndian32(data);
-        height       = BitHelper::ReadBigEndian32(data + 4);
-        bitDepth     = data[8];
-        colorType    = static_cast<EColorType_PNG>(data[9]);
-        compression  = data[10];
-        filterMethod = data[11];
-        interlace    = data[12];
+        BitReader reader;
+        reader.Reset({ data, data_size });
+        reader.Read(width, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(height, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(bitDepth);
+        reader.Read(colorType);
+        reader.Read(compression);
+        reader.Read(filterMethod);
+        reader.Read(interlace);
 
         // La spécification limite les dimensions à 31 bits
         constexpr uint32_t MAX_DIMENSION = 0x7FFFFFFF;

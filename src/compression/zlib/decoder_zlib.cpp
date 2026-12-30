@@ -28,13 +28,16 @@ namespace fm
         if (error != EFileError::OK)
             return error;
 
-        const std::span<const uint8_t> checksum = compressed.subspan(decoder.GetConsumedBytes());
-        if (checksum.size() < sizeof(uint32_t))
+        uint32_t checksum = 0;
+        BitReader reader;
+        reader.Reset(compressed.subspan(decoder.GetConsumedBytes()));
+        reader.Read(checksum, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        if (reader.HasOverflowed())
         {
             output.clear();
             return HANDLE_ERROR(EFileError::READ_ERROR);
         }
-        if (BitHelper::ReadBigEndian32(checksum.data()) != ChecksumHelper::Adler32(output.data(), output.size()))
+        if (checksum != ChecksumHelper::Adler32(output.data(), output.size()))
         {
             output.clear();
             return HANDLE_ERROR(EFileError::INVALID_FORMAT);

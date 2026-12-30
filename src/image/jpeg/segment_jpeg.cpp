@@ -1,13 +1,13 @@
 #include <image/jpeg/segment_jpeg.h>
 
 #include <helper/bit_helper.h>
+#include <image/jpeg/header_jpeg.h>
 
 namespace fm
 {
     uint64_t Segment_DHT::Read(BaseFile& file, uint64_t start)
     {
-        file.Read(&length, 2, start);
-        length = BitHelper::InverseEndianness(&length);
+        length = ReadSegmentLength(file, start);
 
         uint64_t readed = 2;
         while (readed < length)
@@ -29,8 +29,7 @@ namespace fm
 
     uint64_t Segment_DQT::Read(BaseFile& file, uint64_t start)
     {
-        file.Read(&length, 2, start);
-        length = BitHelper::InverseEndianness(&length);
+        length = ReadSegmentLength(file, start);
 
         uint64_t readed = 2;
         while (readed < length)
@@ -41,13 +40,18 @@ namespace fm
             if (precision != 1 && precision != 2)
                 return start + length;
             uint8_t table_size = 64 * precision;
-            for (uint8_t i = 0; i < 64; ++i)
+
+            // 64 valeurs de 1 ou 2 octets
+            std::array<uint8_t, 128> bytes{};
+            file.Read(bytes.data(), table_size, start + readed + 1);
+            BitReader reader;
+            reader.Reset(bytes);
+            for (uint16_t& value : quantization_table.values)
             {
-                uint16_t value = 0;
-                file.Read(&value, precision, start + readed + i * precision + 1);
                 if (precision == 2)
-                    value = BitHelper::InverseEndianness(&value);
-                quantization_table.values[i] = value;
+                    reader.Read(value, EBitOrder::LSB_FIRST, EEndianness::BIG);
+                else
+                    value = reader.ReadBitsLSB(8);
             }
             readed += 1 + table_size;
         }
@@ -58,9 +62,13 @@ namespace fm
 
     uint64_t Segment_DRI::Read(BaseFile& file, uint64_t start)
     {
-        file.Read(this, sizeof(Segment_DRI), start);
-        length          = BitHelper::InverseEndianness(&length);
-        restartInterval = BitHelper::InverseEndianness(&restartInterval);
+        uint8_t bytes[4]{};
+        file.Read(bytes, sizeof(bytes), start);
+
+        BitReader reader;
+        reader.Reset(bytes);
+        reader.Read(length, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(restartInterval, EBitOrder::LSB_FIRST, EEndianness::BIG);
         start += length;
 
         return start;
@@ -68,9 +76,14 @@ namespace fm
 
     uint64_t Segment_SOS::Read(BaseFile& file, uint64_t start)
     {
-        file.Read(&length, 3, start);
-        length = BitHelper::InverseEndianness(&length);
-        start += 3;
+        uint8_t bytes[3]{};
+        file.Read(bytes, sizeof(bytes), start);
+        start += sizeof(bytes);
+
+        BitReader reader;
+        reader.Reset(bytes);
+        reader.Read(length, EBitOrder::LSB_FIRST, EEndianness::BIG);
+        reader.Read(numComponent);
 
         components.resize(numComponent);
         file.Read(components.data(), sizeof(Component_SOS) * numComponent, start);
