@@ -11,7 +11,7 @@ namespace fm
         // CORE : BGR, INFO : BGR suivi d'un octet réservé
         const uint64_t byte_per_color = header.IsCoreHeader() ? 3 : 4;
         uint64_t color_count          = 1ull << header.GetBitsPerPixel();
-        if (header.IsInfoHeader() && header.infoHeader->infoV1.numColorInPalette != 0)
+        if (header.InfoHeaderVersion() && header.infoHeader->infoV1.numColorInPalette != 0)
             color_count = header.infoHeader->infoV1.numColorInPalette;
 
         const uint64_t byte_size = byte_per_color * color_count;

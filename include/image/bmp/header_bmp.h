@@ -148,7 +148,7 @@ namespace fm
         [[nodiscard]] bool IsCoreHeader() const;
 
         // Version de l'en-tête INFO, 0 si c'est un en-tête CORE
-        [[nodiscard]] uint8_t IsInfoHeader() const;
+        [[nodiscard]] uint8_t InfoHeaderVersion() const;
 
     private:
         EFileError ReadCore(BaseFile& file, uint64_t& seeker);

@@ -138,13 +138,13 @@ namespace fm
         if (mp_buffer == nullptr)
         {
             m_bufferSize = start + byte_size;
-            mp_buffer    = new uint8_t[start + byte_size];
+            mp_buffer    = new uint8_t[start + byte_size]();
         }
 
         if (start + byte_size > m_bufferSize)
         {
             uint64_t new_buffer_size = start + byte_size;
-            uint8_t* new_buffer      = new uint8_t[new_buffer_size];
+            uint8_t* new_buffer      = new uint8_t[new_buffer_size]();
 
             std::memcpy(new_buffer, mp_buffer, m_bufferSize);
             delete[] mp_buffer;
@@ -165,7 +165,7 @@ namespace fm
             return HANDLE_ERROR(error);
         }
         m_bufferSize = byte_size;
-        mp_buffer    = new uint8_t[m_bufferSize];
+        mp_buffer    = new uint8_t[m_bufferSize]();
         return EFileError::OK;
     }
 } // namespace fm

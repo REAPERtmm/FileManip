@@ -19,6 +19,6 @@ namespace fm
     {
         ProfileICC_BMP iccProfile;
 
-        void Read(BaseFile& file, uint64_t start, const Header_BMP& header);
+        void Read(BaseFile& file, const Header_BMP& header);
     };
 } // namespace fm

@@ -10,7 +10,7 @@ namespace fm
     {
         if (IsCoreHeader())
             return abs(coreHeader->width);
-        if (IsInfoHeader() >= 1)
+        if (InfoHeaderVersion() >= 1)
             return abs(infoHeader->infoV1.width);
         return 0;
     }
@@ -19,7 +19,7 @@ namespace fm
     {
         if (IsCoreHeader())
             return abs(coreHeader->height);
-        if (IsInfoHeader() >= 1)
+        if (InfoHeaderVersion() >= 1)
             return abs(infoHeader->infoV1.height);
         return 0;
     }
@@ -28,7 +28,7 @@ namespace fm
     {
         if (IsCoreHeader())
             return coreHeader->planes;
-        if (IsInfoHeader() >= 1)
+        if (InfoHeaderVersion() >= 1)
             return infoHeader->infoV1.planes;
         return 0;
     }
@@ -37,21 +37,21 @@ namespace fm
     {
         if (IsCoreHeader())
             return coreHeader->bitsPerPixel;
-        if (IsInfoHeader() >= 1)
+        if (InfoHeaderVersion() >= 1)
             return infoHeader->infoV1.bitsPerPixel;
         return 0;
     }
 
     uint32_t Header_BMP::GetCompression() const
     {
-        if (IsInfoHeader() >= 1)
+        if (InfoHeaderVersion() >= 1)
             return infoHeader->infoV1.compression;
         return 0;
     }
 
     bool Header_BMP::IsTopDown() const
     {
-        return IsInfoHeader() >= 1 && infoHeader->infoV1.height < 0;
+        return InfoHeaderVersion() >= 1 && infoHeader->infoV1.height < 0;
     }
 
     bool Header_BMP::HasAlpha() const
@@ -64,7 +64,7 @@ namespace fm
         return coreHeader.has_value();
     }
 
-    uint8_t Header_BMP::IsInfoHeader() const
+    uint8_t Header_BMP::InfoHeaderVersion() const
     {
         if (infoHeader.has_value() == false)
             return 0;
@@ -103,6 +103,20 @@ namespace fm
                 return HANDLE_ERROR(EFileError::NOT_SUPPORTED);
             default:
                 return HANDLE_ERROR(EFileError::INVALID_FORMAT);
+        }
+
+        switch (headerSize)
+        {
+            case 12:  // CORE
+            case 40:  // INFO v1 à v5
+            case 52:
+            case 56:
+            case 108:
+            case 124:
+            case 64:  // OS/2 v2
+                break;
+            default:
+                return HANDLE_ERROR(EFileError::NOT_SUPPORTED);
         }
 
         error = (headerSize == 12 ? ReadCore(file, seeker) : ReadInfo(file, seeker));
@@ -162,7 +176,7 @@ namespace fm
         if (compression == 3 || compression == 6)
         {
             useMask = true;
-            if (IsInfoHeader() == 1)
+            if (InfoHeaderVersion() == 1)
             {
                 // v1 : les masques suivent l'en-tête
                 const uint64_t mask_size = (compression == 6 ? 16 : 12);
@@ -210,6 +224,7 @@ namespace fm
         switch (GetCompression())
         {
             case 0:
+                break;
             case 3:
             case 6:
                 if (headerSize == 64) // OS/2 : 3 = Huffman, pas des masques
@@ -223,5 +238,7 @@ namespace fm
             default: // JPEG ou PNG embarqué, CMYK
                 return HANDLE_ERROR(EFileError::NOT_SUPPORTED);
         }
+
+        return EFileError::OK;
     }
 } // namespace fm

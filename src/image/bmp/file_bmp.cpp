@@ -20,7 +20,7 @@ namespace fm
         if (error != EFileError::OK)
             return error;
 
-        m_meta.Read(*mp_file, seeker, m_header);
+        m_meta.Read(*mp_file, m_header);
 
         return Decoder_BMP(*mp_file, m_header, palette).Decode(m_image);
     }

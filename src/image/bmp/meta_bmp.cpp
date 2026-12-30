@@ -2,21 +2,23 @@
 
 namespace fm
 {
-    void Meta_BMP::Read(BaseFile& file, uint64_t start, const Header_BMP& header)
+    void Meta_BMP::Read(BaseFile& file, const Header_BMP& header)
     {
         *this = {};
-        if (header.IsInfoHeader() < 4)
+        if (header.InfoHeaderVersion() < 5)
             return;
 
-        // TODO: utiliser infoV5.profileOffset, le profil n'est pas forcément juste après la palette
-        const EColorSpaceType_BMP color_space = header.infoHeader->infoV4.colorSpaceType;
+        const EColorSpaceType_BMP color_space   = header.infoHeader->infoV4.colorSpaceType;
+        uint64_t start                          = 14ull + header.infoHeader->infoV5.profileOffset;
         if (color_space == EColorSpaceType_BMP::PROFILE_EMBEDDED)
         {
-            const uint64_t profile_size = header.infoHeader->infoV5.profileSize;
-            if (start + profile_size > file.GetFileByteSize())
+            uint64_t end_of_profile = start + header.infoHeader->infoV5.profileSize;
+
+            if (end_of_profile > file.GetFileByteSize())
                 return;
-            iccProfile.data.resize(profile_size);
-            file.Read(iccProfile.data.data(), profile_size, start);
+
+            iccProfile.data.resize(header.infoHeader->infoV5.profileSize);
+            file.Read(iccProfile.data.data(), header.infoHeader->infoV5.profileSize, start);
         }
         else if (color_space == EColorSpaceType_BMP::PROFILE_LINKED)
         {
