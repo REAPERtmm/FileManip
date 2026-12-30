@@ -75,6 +75,11 @@ namespace fm
         bool m_overflowed  = false;
 
     public:
+        BitReader() = default;
+
+        BitReader(const BitReader& reader)            = delete;
+        BitReader& operator=(const BitReader& reader) = delete;
+
         // Les données ne sont pas copiées : elles doivent rester valides pendant la lecture
         void Reset(std::span<const uint8_t> data, uint8_t bit_shift = 0);
 
@@ -151,6 +156,12 @@ namespace fm
 
     public:
         BitWriter();
+
+        BitWriter(const BitWriter& reader) = delete;
+
+        BitWriter& operator=(const BitWriter& reader) = delete;
+
+        void Reset();
 
         [[nodiscard]] const uint8_t* Data() const;
 

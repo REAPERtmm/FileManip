@@ -17,22 +17,22 @@ namespace fm
     {
     }
 
-    EFileError Encoder_DEFLATE::Encode(std::vector<uint8_t>& output, EBlockType_DEFLATE type) const
+    EFileError Encoder_DEFLATE::Encode(BitWriter& output, EBlockType_DEFLATE type) const
     {
-        output.clear();
-        BitWriter writer;
-
         switch (type)
         {
             case EBlockType_DEFLATE::STORED:
-                EncodeStored(writer);
+                EncodeStored(output);
                 break;
             case EBlockType_DEFLATE::HUFFMAN_FIXED:
             {
-                WriteBlockHeader(writer, true, type);
-                const EFileError error = EncodeHuffman(writer, Table_DEFLATE::GetFixedLiteralTable());
+                WriteBlockHeader(output, true, type);
+
+                auto tokens            = FindTokens(m_input);
+                const EFileError error = EncodeHuffman(output, tokens, Table_DEFLATE::GetFixedLiteralTable(), Table_DEFLATE::GetFixedDistanceTable());
                 if (error != EFileError::OK)
                     return error;
+
                 break;
             }
             default:
@@ -40,7 +40,6 @@ namespace fm
                 return HANDLE_ERROR(EFileError::NOT_SUPPORTED);
         }
 
-        output.assign(writer.Data(), writer.Data() + writer.BytesWritten());
         return EFileError::OK;
     }
 
@@ -64,15 +63,41 @@ namespace fm
         } while (remaining.empty() == false);
     }
 
-    EFileError Encoder_DEFLATE::EncodeHuffman(BitWriter& writer, const HuffmanTable& literal_table) const
+    EFileError Encoder_DEFLATE::EncodeHuffman(BitWriter& writer, std::span<Token_DEFLATE> tokens, const HuffmanTable& literal_table, const HuffmanTable& distance_table) const
     {
         // TODO: LZ77 : remplacer les répétitions par des couples (longueur, distance)
-        for (const uint8_t byte : m_input)
+        for (const Token_DEFLATE& token : tokens)
         {
-            const EFileError error = literal_table.WriteSymbol(writer, byte);
-            if (error != EFileError::OK)
-                return error;
+            if (token.distance == 0)
+            {
+                const EFileError error = literal_table.WriteSymbol(writer, token.literal);
+                if (error != EFileError::OK)
+                    return error;
+            }
+            else
+            {
+                EFileError error = WriteCopy(writer, token.length, token.distance, literal_table, distance_table);
+                if (error != EFileError::OK)
+                    return error;
+            }
         }
         return literal_table.WriteSymbol(writer, Table_DEFLATE::END_OF_BLOCK);
+    }
+
+    EFileError Encoder_DEFLATE::WriteCopy(BitWriter& writer, uint16_t length, uint16_t distance, const HuffmanTable& literal_table, const HuffmanTable& distance_table)
+    {
+        uint16_t index_length = Table_DEFLATE::GetRangeIndex(Table_DEFLATE::LENGTH_RANGES, length);
+        EFileError error      = literal_table.WriteSymbol(writer, Table_DEFLATE::FIRST_LENGTH_SYMBOL + index_length);
+        if (error != EFileError::OK)
+            return HANDLE_ERROR(error);
+        writer.WriteBitsLSB(length - Table_DEFLATE::LENGTH_RANGES[index_length].base, Table_DEFLATE::LENGTH_RANGES[index_length].extraBitCount);
+
+        uint16_t index_distances = Table_DEFLATE::GetRangeIndex(Table_DEFLATE::DISTANCE_RANGES, distance);
+        error                    = distance_table.WriteSymbol(writer, index_distances);
+        if (error != EFileError::OK)
+            return HANDLE_ERROR(error);
+        writer.WriteBitsLSB(distance - Table_DEFLATE::DISTANCE_RANGES[index_distances].base, Table_DEFLATE::DISTANCE_RANGES[index_distances].extraBitCount);
+
+        return EFileError::OK;
     }
 } // namespace fm

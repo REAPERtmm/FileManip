@@ -307,6 +307,13 @@ namespace fm
         m_flux.push_back(0);
     }
 
+    void BitWriter::Reset()
+    {
+        m_bitPos  = 0;
+        m_bytePos = 0;
+        m_flux    = { 0 };
+    }
+
     const uint8_t* BitWriter::Data() const
     {
         return m_flux.data();
@@ -337,7 +344,7 @@ namespace fm
         for (uint32_t i = 0; i < offset; ++i)
         {
             m_bytePos++;
-            if (m_flux.size() == m_bytePos)
+            if (m_flux.size() <= m_bytePos)
             {
                 m_flux.push_back(0);
             }

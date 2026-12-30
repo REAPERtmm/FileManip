@@ -10,25 +10,20 @@ namespace fm
     {
     }
 
-    EFileError Encoder_ZLIB::Encode(std::vector<uint8_t>& output, EBlockType_DEFLATE type) const
+    EFileError Encoder_ZLIB::Encode(BitWriter& output, EBlockType_DEFLATE type) const
     {
-        output.clear();
+        output.Reset();
 
-        std::vector<uint8_t> compressed;
-        const EFileError error = Encoder_DEFLATE(m_input).Encode(compressed, type);
+        const auto header = Header_ZLIB{}.Write();
+        output.WriteSpan(header.data(), header.size());
+
+        const EFileError error = Encoder_DEFLATE(m_input).Encode(output, type);
         if (error != EFileError::OK)
             return error;
 
-        const auto header       = Header_ZLIB{}.Write();
         const uint32_t checksum = ChecksumHelper::Adler32(m_input.data(), m_input.size());
-
-        BitWriter writer{};
-        writer.WriteSpan(header.data(), header.size());
-        writer.WriteSpan(compressed.data(), compressed.size());
-        writer.Write(checksum, EBitOrder::LSB_FIRST, EEndianness::BIG);
-
-        output.resize(writer.BytesWritten());
-        memcpy(output.data(), writer.Data(), writer.BytesWritten());
+        output.AlignToByte();
+        output.Write(checksum, EBitOrder::LSB_FIRST, EEndianness::BIG);
 
         return EFileError::OK;
     }

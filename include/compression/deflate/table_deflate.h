@@ -58,6 +58,19 @@ namespace fm
             16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15
         };
 
+        template <size_t N>
+        static constexpr uint16_t GetRangeIndex(const std::array<Range, N>& ranges, uint16_t tested)
+        {
+            uint16_t index = 0;
+            for (auto range : ranges)
+            {
+                if (range.base > tested)
+                    break;
+                index++;
+            }
+            return index - 1;
+        }
+
         // Tables des blocs HUFFMAN_FIXED
         static const HuffmanTable& GetFixedLiteralTable();
 

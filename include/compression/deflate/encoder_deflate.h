@@ -1,8 +1,9 @@
 #pragma once
 
+#include "compression/deflate/token_deflate.h"
+
 #include <cstdint>
 #include <span>
-#include <vector>
 
 #include <compression/deflate/table_deflate.h>
 #include <file/file_error.h>
@@ -18,12 +19,15 @@ namespace fm
 
         void EncodeStored(BitWriter& writer) const;
 
-        EFileError EncodeHuffman(BitWriter& writer, const HuffmanTable& literal_table) const;
+        EFileError EncodeHuffman(BitWriter& writer, std::span<Token_DEFLATE> tokens, const HuffmanTable& literal_table, const HuffmanTable& distance_table) const;
+
+        static EFileError WriteCopy(BitWriter& writer, uint16_t length, uint16_t distance,
+                                    const HuffmanTable& literal_table, const HuffmanTable& distance_table);
 
     public:
         explicit Encoder_DEFLATE(std::span<const uint8_t> input);
 
         // Remplace le contenu de output, laissé vide en cas d'erreur
-        EFileError Encode(std::vector<uint8_t>& output, EBlockType_DEFLATE type = EBlockType_DEFLATE::HUFFMAN_FIXED) const;
+        EFileError Encode(BitWriter& output, EBlockType_DEFLATE type = EBlockType_DEFLATE::HUFFMAN_FIXED) const;
     };
 } // namespace fm

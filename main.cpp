@@ -11,19 +11,20 @@
 
 int main(int argc, char* argv[])
 {
-    const std::string text = "Quand le chat n'est pas la, les souris dancent.";
-    const std::span<const uint8_t> data(fm::BitHelper::PointerCast<uint8_t>(text.data()), text.size());
+    const std::string text = "abracadabrabra";
+    const std::span data(fm::BitHelper::PointerCast<uint8_t>(text.data()), text.size());
 
-    std::vector<uint8_t> compressed;
-    if (fm::Encoder_ZLIB(data).Encode(compressed) != fm::EFileError::OK)
+    fm::BitWriter compressed;
+    if (fm::Encoder_ZLIB(data).Encode(compressed, fm::EBlockType_DEFLATE::HUFFMAN_FIXED) != fm::EFileError::OK)
     {
         std::cerr << "Failed to compress DATA" << std::endl;
         return 1;
     }
-    std::cout << "DATA successfully compressed from " << data.size() << " bytes to " << compressed.size() << " bytes" << std::endl;
+    std::cout << "DATA successfully compressed from " << data.size() << " bytes to " << compressed.BytesWritten() << " bytes" << std::endl;
+
 
     std::vector<uint8_t> decompressed;
-    if (fm::Decoder_ZLIB(compressed).Decode(decompressed) != fm::EFileError::OK)
+    if (fm::Decoder_ZLIB({ compressed.Data(), compressed.BytesWritten() }).Decode(decompressed) != fm::EFileError::OK)
     {
         std::cerr << "Failed to decompress datas" << std::endl;
         return 1;
