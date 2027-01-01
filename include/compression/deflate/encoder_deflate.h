@@ -21,8 +21,10 @@ namespace fm
 
         EFileError EncodeHuffman(BitWriter& writer, std::span<Token_DEFLATE> tokens, const HuffmanTable& literal_table, const HuffmanTable& distance_table) const;
 
-        static EFileError WriteCopy(BitWriter& writer, uint16_t length, uint16_t distance,
-                                    const HuffmanTable& literal_table, const HuffmanTable& distance_table);
+        EFileError WriteDynamicTables(BitWriter& writer, std::span<const uint8_t> literal_lengths, std::span<const uint8_t> distance_lengths) const;
+
+        EFileError WriteCopy(BitWriter& writer, uint16_t length, uint16_t distance,
+                             const HuffmanTable& literal_table, const HuffmanTable& distance_table) const;
 
     public:
         explicit Encoder_DEFLATE(std::span<const uint8_t> input);

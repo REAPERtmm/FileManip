@@ -12,7 +12,7 @@
 
 int main(int argc, char* argv[])
 {
-    const std::string text = "abracadabra";
+    const std::string text = "abracadabraabracadabraabracadabraabracadabraabracadabraabracadabra";
     const std::span data(fm::BitHelper::PointerCast<uint8_t>(text.data()), text.size());
 
     fm::BitWriter compressed;

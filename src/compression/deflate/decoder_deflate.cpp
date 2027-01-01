@@ -174,6 +174,7 @@ namespace fm
         {
             code_lengths[Table_DEFLATE::CODE_LENGTH_ORDER[i]] = static_cast<uint8_t>(m_reader.ReadBitsLSB(3));
         }
+
         if (m_reader.HasOverflowed())
             return HANDLE_ERROR(EFileError::READ_ERROR);
 

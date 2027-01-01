@@ -3,6 +3,7 @@
 #include <compression/huffman/huffman_length.h>
 
 #include <algorithm>
+#include <ranges>
 
 namespace fm
 {
@@ -80,8 +81,9 @@ namespace fm
                 if (error != EFileError::OK)
                     return HANDLE_ERROR(error);
 
-                // TODO: write both huffman tables
-                return HANDLE_ERROR(EFileError::NOT_SUPPORTED);
+                error = WriteDynamicTables(output, literal_lengths, distance_lengths);
+                if (error != EFileError::OK)
+                    return HANDLE_ERROR(error);
 
                 error = EncodeHuffman(output, tokens, literal_table, distance_table);
                 if (error != EFileError::OK)
@@ -137,7 +139,73 @@ namespace fm
         return literal_table.WriteSymbol(writer, Table_DEFLATE::END_OF_BLOCK);
     }
 
-    EFileError Encoder_DEFLATE::WriteCopy(BitWriter& writer, uint16_t length, uint16_t distance, const HuffmanTable& literal_table, const HuffmanTable& distance_table)
+    EFileError Encoder_DEFLATE::WriteDynamicTables(BitWriter& writer, std::span<const uint8_t> literal_lengths, std::span<const uint8_t> distance_lengths) const
+    {
+        uint16_t litteral_count = literal_lengths.size();
+        while (litteral_count > 0 && literal_lengths[litteral_count - 1] == 0)
+        {
+            --litteral_count;
+        }
+        litteral_count = std::max<uint16_t>(257, litteral_count);
+
+        uint16_t distance_count = distance_lengths.size();
+        while (distance_count > 0 && distance_lengths[distance_count - 1] == 0)
+        {
+            --distance_count;
+        }
+        distance_count = std::max<uint16_t>(1, distance_count);
+
+        std::vector<uint8_t> all_lengths{};
+        all_lengths.resize(litteral_count + distance_count);
+        memcpy(all_lengths.data(), literal_lengths.data(), litteral_count);
+        memcpy(all_lengths.data() + litteral_count, distance_lengths.data(), distance_count);
+
+        std::array<uint64_t, Table_DEFLATE::MAX_CODE_LENGTH_COUNT> counts{};
+        for (auto& length : all_lengths)
+        {
+            counts[length]++;
+        }
+
+        constexpr uint64_t MAX_CODE_BIT_COUNT = 7;
+        std::vector<uint8_t> code_lengths     = MakeHuffmanLengthsFromFrequencies(counts, MAX_CODE_BIT_COUNT);
+        HuffmanTable code_length_table{};
+
+        auto error = code_length_table.BuildFromLengths(code_lengths);
+        if (error != EFileError::OK)
+        {
+            return HANDLE_ERROR(error);
+        }
+
+        uint16_t code_length_count = Table_DEFLATE::MAX_CODE_LENGTH_COUNT;
+        for (int16_t i = 0; i < Table_DEFLATE::MAX_CODE_LENGTH_COUNT; ++i)
+        {
+            if (code_lengths[Table_DEFLATE::CODE_LENGTH_ORDER[Table_DEFLATE::MAX_CODE_LENGTH_COUNT - i - 1]] != 0)
+                break;
+            code_length_count--;
+            if (code_length_count == 4)
+                break;
+        }
+
+        writer.WriteBitsLSB(litteral_count - 257, 5);
+        writer.WriteBitsLSB(distance_count - 1, 5);
+        writer.WriteBitsLSB(code_length_count - 4, 4);
+
+        for (uint16_t i = 0; i < code_length_count; ++i)
+        {
+            writer.WriteBitsLSB(code_lengths[Table_DEFLATE::CODE_LENGTH_ORDER[i]], 3);
+        }
+
+        for (auto length : all_lengths)
+        {
+            auto error = code_length_table.WriteSymbol(writer, length);
+            if (error != EFileError::OK)
+                return HANDLE_ERROR(error);
+        }
+
+        return EFileError::OK;
+    }
+
+    EFileError Encoder_DEFLATE::WriteCopy(BitWriter& writer, uint16_t length, uint16_t distance, const HuffmanTable& literal_table, const HuffmanTable& distance_table) const
     {
         uint16_t index_length = Table_DEFLATE::GetRangeIndex(Table_DEFLATE::LENGTH_RANGES, length);
         EFileError error      = literal_table.WriteSymbol(writer, Table_DEFLATE::FIRST_LENGTH_SYMBOL + index_length);
