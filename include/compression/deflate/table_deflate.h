@@ -34,6 +34,7 @@ namespace fm
         static constexpr uint32_t MAX_LITERAL_COUNT     = 286;
         static constexpr uint32_t MAX_DISTANCE_COUNT    = 30;
         static constexpr uint32_t MAX_CODE_LENGTH_COUNT = 19;
+        static constexpr uint8_t MAX_CODE_BIT_COUNT     = 15;
 
         // clang-format off
         // LENGTH_RANGES[symbole - FIRST_LENGTH_SYMBOL]

@@ -1,6 +1,3 @@
-
-
-
 #include <filesystem>
 
 #include <file/stream/file_buffer.h>
@@ -15,11 +12,11 @@
 
 int main(int argc, char* argv[])
 {
-    const std::string text = "Quand les chats sont pas là, les souris dance";
+    const std::string text = "abracadabra";
     const std::span data(fm::BitHelper::PointerCast<uint8_t>(text.data()), text.size());
 
     fm::BitWriter compressed;
-    if (fm::Encoder_ZLIB(data).Encode(compressed, fm::EBlockType_DEFLATE::HUFFMAN_FIXED) != fm::EFileError::OK)
+    if (fm::Encoder_ZLIB(data).Encode(compressed, fm::EBlockType_DEFLATE::HUFFMAN_DYNAMIC) != fm::EFileError::OK)
     {
         std::cerr << "Failed to compress DATA" << std::endl;
         return 1;
